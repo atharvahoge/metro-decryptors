@@ -26,39 +26,153 @@ from app.domain.models import (
 )
 from app.repositories.storage import FirebaseEvidenceStorage, LocalEvidenceStorage
 
+_DEFAULT_FALLBACK_UPLOAD_DIR = Path(__file__).resolve().parents[3] / "data" / "uploads"
+
 
 def _serialize_model(model: Any) -> dict[str, Any]:
     return model.model_dump(mode="json")
+
+
+def _snap_dict(snap: Any) -> dict[str, Any] | None:
+    if not getattr(snap, "exists", False):
+        return None
+    data = snap.to_dict()
+    return data if isinstance(data, dict) else None
+
+
+def _snap_id(snap: Any, fallback_key: str = "id") -> str | None:
+    doc_id = getattr(snap, "id", None)
+    if isinstance(doc_id, str) and doc_id:
+        return doc_id
+    data = snap.to_dict()
+    if isinstance(data, dict):
+        val = data.get(fallback_key)
+        return str(val) if val is not None else None
+    return None
+
+
+def _limit_one(query: Any) -> Any:
+    return query.limit(1) if hasattr(query, "limit") else query
+
+
+def _preserved_created_at(existing: dict[str, Any] | None) -> datetime | None:
+    if not existing:
+        return None
+    raw = existing.get("created_at")
+    if isinstance(raw, datetime):
+        return raw.replace(tzinfo=UTC) if raw.tzinfo is None else raw.astimezone(UTC)
+    if isinstance(raw, str) and raw.strip():
+        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    return None
+
+
+def _update_fields(existing: dict[str, Any] | None) -> dict[str, Any]:
+    updates: dict[str, Any] = {"updated_at": datetime.now(UTC)}
+    created = _preserved_created_at(existing)
+    if created is not None:
+        updates["created_at"] = created
+    return updates
 
 
 class FirestoreStationRepository:
     def __init__(self, client: Any) -> None:
         self.client = client
 
-    def _stations(self):
+    def _stations(self) -> Any:
         return self.client.collection("stations")
 
     def list_stations(self) -> list[Station]:
-        return [Station.model_validate(doc.to_dict()) for doc in self._stations().stream()]
+        items = [
+            Station.model_validate(data)
+            for doc in self._stations().stream()
+            if (data := _snap_dict(doc)) is not None
+        ]
+        return sorted(items, key=lambda s: s.name)
 
     def get_station(self, station_id: str) -> Station | None:
         snap = self._stations().document(station_id).get()
-        return Station.model_validate(snap.to_dict()) if snap.exists else None
+        data = _snap_dict(snap)
+        return Station.model_validate(data) if data is not None else None
 
     def upsert_station(self, station: Station) -> Station:
-        updated = station.model_copy(update={"updated_at": datetime.now(UTC)})
-        self._stations().document(updated.id).set(_serialize_model(updated))
+        doc_ref = self._stations().document(station.id)
+        existing = _snap_dict(doc_ref.get())
+        updated = station.model_copy(update=_update_fields(existing))
+        doc_ref.set(_serialize_model(updated))
         return updated
 
     def delete_station(self, station_id: str) -> None:
-        self._stations().document(station_id).delete()
+        station_ref = self._stations().document(station_id)
+
+        # Delete subcollections under stations/{station_id}
+        for sub_name in ("floors", "nodes", "edges", "surveys"):
+            sub_col = station_ref.collection(sub_name)
+            for doc in list(sub_col.stream()):
+                doc_id = _snap_id(doc)
+                if doc_id:
+                    sub_col.document(doc_id).delete()
+
+        # Delete incident corroborations before deleting incident_reports
+        inc_col = self.client.collection("incident_reports")
+        for inc_doc in list(inc_col.where("station_id", "==", station_id).stream()):
+            inc_id = _snap_id(inc_doc)
+            if not inc_id:
+                continue
+            corr_col = inc_col.document(inc_id).collection("corroborations")
+            for corr_doc in list(corr_col.stream()):
+                corr_id = _snap_id(corr_doc)
+                if corr_id:
+                    corr_col.document(corr_id).delete()
+            inc_col.document(inc_id).delete()
+
+        # Delete station-scoped top-level collections (audit_logs intentionally preserved like SQLite)
+        cascade_collections = (
+            ("facility_assets", "id"),
+            ("route_sessions", "id"),
+            ("journey_cards", "token"),
+            ("status_transitions", "id"),
+            ("verification_records", "id"),
+        )
+        for col_name, id_field in cascade_collections:
+            col = self.client.collection(col_name)
+            for doc in list(col.where("station_id", "==", station_id).stream()):
+                doc_id = _snap_id(doc, fallback_key=id_field)
+                if doc_id:
+                    col.document(doc_id).delete()
+
+        station_ref.delete()
 
     def increment_graph_version(self, station_id: str) -> int:
         doc_ref = self._stations().document(station_id)
+        if hasattr(self.client, "transaction"):
+            from google.cloud import firestore as gc_firestore
+
+            transaction = self.client.transaction()
+
+            @gc_firestore.transactional
+            def _update_in_tx(tx: Any) -> int:
+                snap = doc_ref.get(transaction=tx)
+                data = _snap_dict(snap)
+                if data is None:
+                    raise NotFoundError(f"Station '{station_id}' not found.")
+                station = Station.model_validate(data)
+                new_version = station.graph_version + 1
+                tx.update(
+                    doc_ref,
+                    {
+                        "graph_version": new_version,
+                        "updated_at": datetime.now(UTC).isoformat(),
+                    },
+                )
+                return new_version
+
+            return _update_in_tx(transaction)
+
         snap = doc_ref.get()
-        if not snap.exists:
+        data = _snap_dict(snap)
+        if data is None:
             raise NotFoundError(f"Station '{station_id}' not found.")
-        station = Station.model_validate(snap.to_dict())
+        station = Station.model_validate(data)
         new_version = station.graph_version + 1
         doc_ref.update({"graph_version": new_version, "updated_at": datetime.now(UTC).isoformat()})
         return new_version
@@ -71,7 +185,12 @@ class FirestoreStationRepository:
             .order_by("level_order")
             .stream()
         )
-        return [StationFloor.model_validate(d.to_dict()) for d in docs]
+        items = [
+            StationFloor.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
+        return sorted(items, key=lambda f: f.level_order)
 
     def upsert_floor(self, floor: StationFloor) -> StationFloor:
         self._stations().document(floor.station_id).collection("floors").document(floor.id).set(
@@ -81,41 +200,73 @@ class FirestoreStationRepository:
 
     def list_nodes(self, station_id: str) -> list[InfrastructureNode]:
         docs = self._stations().document(station_id).collection("nodes").stream()
-        return [InfrastructureNode.model_validate(d.to_dict()) for d in docs]
+        items = [
+            InfrastructureNode.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
+        return sorted(items, key=lambda n: n.display_name)
 
     def get_node(self, node_id: str) -> InfrastructureNode | None:
-        docs = self.client.collection_group("nodes").where("id", "==", node_id).limit(1).stream()
+        docs = _limit_one(
+            self.client.collection_group("nodes").where("id", "==", node_id)
+        ).stream()
         for doc in docs:
-            return InfrastructureNode.model_validate(doc.to_dict())
+            data = _snap_dict(doc)
+            if data is not None:
+                return InfrastructureNode.model_validate(data)
         return None
 
     def upsert_node(self, node: InfrastructureNode) -> InfrastructureNode:
-        updated = node.model_copy(update={"updated_at": datetime.now(UTC)})
-        self._stations().document(node.station_id).collection("nodes").document(node.id).set(
-            _serialize_model(updated)
+        doc_ref = (
+            self._stations()
+            .document(node.station_id)
+            .collection("nodes")
+            .document(node.id)
         )
+        existing = _snap_dict(doc_ref.get())
+        updated = node.model_copy(update=_update_fields(existing))
+        doc_ref.set(_serialize_model(updated))
         return updated
 
     def list_edges(self, station_id: str) -> list[PathwayEdge]:
         docs = self._stations().document(station_id).collection("edges").stream()
-        return [PathwayEdge.model_validate(d.to_dict()) for d in docs]
+        items = [
+            PathwayEdge.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
+        return sorted(items, key=lambda e: e.id)
 
     def get_edge(self, edge_id: str) -> PathwayEdge | None:
-        docs = self.client.collection_group("edges").where("id", "==", edge_id).limit(1).stream()
+        docs = _limit_one(
+            self.client.collection_group("edges").where("id", "==", edge_id)
+        ).stream()
         for doc in docs:
-            return PathwayEdge.model_validate(doc.to_dict())
+            data = _snap_dict(doc)
+            if data is not None:
+                return PathwayEdge.model_validate(data)
         return None
 
     def upsert_edge(self, edge: PathwayEdge) -> PathwayEdge:
-        updated = edge.model_copy(update={"updated_at": datetime.now(UTC)})
-        self._stations().document(edge.station_id).collection("edges").document(edge.id).set(
-            _serialize_model(updated)
+        doc_ref = (
+            self._stations()
+            .document(edge.station_id)
+            .collection("edges")
+            .document(edge.id)
         )
+        existing = _snap_dict(doc_ref.get())
+        updated = edge.model_copy(update=_update_fields(existing))
+        doc_ref.set(_serialize_model(updated))
         return updated
 
     def list_surveys(self, station_id: str) -> list[SurveyRecord]:
         docs = self._stations().document(station_id).collection("surveys").stream()
-        items = [SurveyRecord.model_validate(d.to_dict()) for d in docs]
+        items = [
+            SurveyRecord.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda s: s.surveyed_at, reverse=True)
 
     def add_survey(self, survey: SurveyRecord) -> SurveyRecord:
@@ -129,26 +280,37 @@ class FirestoreAssetRepository:
     def __init__(self, client: Any) -> None:
         self.client = client
 
-    def _assets(self):
+    def _assets(self) -> Any:
         return self.client.collection("facility_assets")
 
     def list_assets(self, station_id: str) -> list[FacilityAsset]:
         docs = self._assets().where("station_id", "==", station_id).stream()
-        items = [FacilityAsset.model_validate(d.to_dict()) for d in docs]
+        items = [
+            FacilityAsset.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda a: a.name)
 
     def get_asset(self, asset_id: str) -> FacilityAsset | None:
         snap = self._assets().document(asset_id).get()
-        return FacilityAsset.model_validate(snap.to_dict()) if snap.exists else None
+        data = _snap_dict(snap)
+        return FacilityAsset.model_validate(data) if data is not None else None
 
     def upsert_asset(self, asset: FacilityAsset) -> FacilityAsset:
-        updated = asset.model_copy(update={"updated_at": datetime.now(UTC)})
-        self._assets().document(asset.id).set(_serialize_model(updated))
+        doc_ref = self._assets().document(asset.id)
+        existing = _snap_dict(doc_ref.get())
+        updated = asset.model_copy(update=_update_fields(existing))
+        doc_ref.set(_serialize_model(updated))
         return updated
 
     def list_transitions(self, asset_id: str) -> list[StatusTransition]:
         docs = self.client.collection("status_transitions").where("asset_id", "==", asset_id).stream()
-        items = [StatusTransition.model_validate(d.to_dict()) for d in docs]
+        items = [
+            StatusTransition.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda t: t.created_at, reverse=True)
 
     def list_station_transitions(self, station_id: str) -> list[StatusTransition]:
@@ -157,7 +319,11 @@ class FirestoreAssetRepository:
             .where("station_id", "==", station_id)
             .stream()
         )
-        items = [StatusTransition.model_validate(d.to_dict()) for d in docs]
+        items = [
+            StatusTransition.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda t: t.created_at, reverse=True)
 
     def add_transition(self, transition: StatusTransition) -> StatusTransition:
@@ -172,7 +338,11 @@ class FirestoreAssetRepository:
             .where("asset_id", "==", asset_id)
             .stream()
         )
-        items = [VerificationRecord.model_validate(d.to_dict()) for d in docs]
+        items = [
+            VerificationRecord.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda v: v.verified_at, reverse=True)
 
     def add_verification(self, record: VerificationRecord) -> VerificationRecord:
@@ -186,7 +356,7 @@ class FirestoreIncidentRepository:
     def __init__(self, client: Any) -> None:
         self.client = client
 
-    def _incidents(self):
+    def _incidents(self) -> Any:
         return self.client.collection("incident_reports")
 
     def list_incidents(
@@ -202,16 +372,23 @@ class FirestoreIncidentRepository:
             query = query.where("asset_id", "==", asset_id)
         if status is not None:
             query = query.where("status", "==", status)
-        items = [IncidentReport.model_validate(d.to_dict()) for d in query.stream()]
+        items = [
+            IncidentReport.model_validate(data)
+            for d in query.stream()
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda i: i.created_at, reverse=True)
 
     def get_incident(self, incident_id: str) -> IncidentReport | None:
         snap = self._incidents().document(incident_id).get()
-        return IncidentReport.model_validate(snap.to_dict()) if snap.exists else None
+        data = _snap_dict(snap)
+        return IncidentReport.model_validate(data) if data is not None else None
 
     def upsert_incident(self, incident: IncidentReport) -> IncidentReport:
-        updated = incident.model_copy(update={"updated_at": datetime.now(UTC)})
-        self._incidents().document(incident.id).set(_serialize_model(updated))
+        doc_ref = self._incidents().document(incident.id)
+        existing = _snap_dict(doc_ref.get())
+        updated = incident.model_copy(update=_update_fields(existing))
+        doc_ref.set(_serialize_model(updated))
         return updated
 
     def list_corroborations(self, incident_id: str) -> list[IncidentCorroboration]:
@@ -221,7 +398,11 @@ class FirestoreIncidentRepository:
             .collection("corroborations")
             .stream()
         )
-        items = [IncidentCorroboration.model_validate(d.to_dict()) for d in docs]
+        items = [
+            IncidentCorroboration.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda c: c.created_at)
 
     def add_corroboration(
@@ -250,7 +431,8 @@ class FirestoreJourneyRepository:
 
     def get_route_session(self, session_id: str) -> RouteSession | None:
         snap = self.client.collection("route_sessions").document(session_id).get()
-        return RouteSession.model_validate(snap.to_dict()) if snap.exists else None
+        data = _snap_dict(snap)
+        return RouteSession.model_validate(data) if data is not None else None
 
     def list_route_sessions(self, station_id: str) -> list[RouteSession]:
         docs = (
@@ -258,7 +440,11 @@ class FirestoreJourneyRepository:
             .where("station_id", "==", station_id)
             .stream()
         )
-        items = [RouteSession.model_validate(d.to_dict()) for d in docs]
+        items = [
+            RouteSession.model_validate(data)
+            for d in docs
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda s: s.updated_at, reverse=True)
 
     def mark_sessions_for_revalidation(
@@ -267,12 +453,25 @@ class FirestoreJourneyRepository:
         sessions = self.list_route_sessions(station_id)
         affected: list[str] = []
         now = datetime.now(UTC).isoformat()
-        for session in sessions:
-            if session.graph_version < new_graph_version:
-                self.client.collection("route_sessions").document(session.id).update(
-                    {"needs_revalidation": True, "updated_at": now}
-                )
-                affected.append(session.id)
+        targets = [s for s in sessions if s.graph_version < new_graph_version]
+        if not targets:
+            return []
+
+        if hasattr(self.client, "batch"):
+            for i in range(0, len(targets), 450):
+                batch = self.client.batch()
+                for session in targets[i : i + 450]:
+                    ref = self.client.collection("route_sessions").document(session.id)
+                    batch.update(ref, {"needs_revalidation": True, "updated_at": now})
+                    affected.append(session.id)
+                batch.commit()
+            return affected
+
+        for session in targets:
+            self.client.collection("route_sessions").document(session.id).update(
+                {"needs_revalidation": True, "updated_at": now}
+            )
+            affected.append(session.id)
         return affected
 
     def save_journey_card(self, card: JourneyCard) -> JourneyCard:
@@ -281,13 +480,18 @@ class FirestoreJourneyRepository:
 
     def get_journey_card(self, token: str) -> JourneyCard | None:
         snap = self.client.collection("journey_cards").document(token).get()
-        return JourneyCard.model_validate(snap.to_dict()) if snap.exists else None
+        data = _snap_dict(snap)
+        return JourneyCard.model_validate(data) if data is not None else None
 
     def list_journey_cards(self, station_id: str | None = None) -> list[JourneyCard]:
         query: Any = self.client.collection("journey_cards")
         if station_id is not None:
             query = query.where("station_id", "==", station_id)
-        items = [JourneyCard.model_validate(d.to_dict()) for d in query.stream()]
+        items = [
+            JourneyCard.model_validate(data)
+            for d in query.stream()
+            if (data := _snap_dict(d)) is not None
+        ]
         return sorted(items, key=lambda c: c.created_at, reverse=True)
 
 
@@ -302,10 +506,16 @@ class FirestoreAuditRepository:
     def list_audit_logs(
         self, station_id: str | None = None, limit: int = 100
     ) -> list[AuditLog]:
+        if limit <= 0:
+            return []
         query: Any = self.client.collection("audit_logs")
         if station_id is not None:
             query = query.where("station_id", "==", station_id)
-        items = [AuditLog.model_validate(d.to_dict()) for d in query.stream()]
+        items = [
+            AuditLog.model_validate(data)
+            for d in query.stream()
+            if (data := _snap_dict(d)) is not None
+        ]
         items.sort(key=lambda a: a.created_at, reverse=True)
         return items[:limit]
 
@@ -320,7 +530,8 @@ class FirestoreEvidenceRepository:
 
     def get_evidence_meta(self, file_id: str) -> EvidenceFile | None:
         snap = self.client.collection("evidence_files").document(file_id).get()
-        return EvidenceFile.model_validate(snap.to_dict()) if snap.exists else None
+        data = _snap_dict(snap)
+        return EvidenceFile.model_validate(data) if data is not None else None
 
 
 class FirestoreRepositoryBundle:
@@ -342,13 +553,17 @@ class FirestoreRepositoryBundle:
         if storage_bucket is not None:
             self.storage = FirebaseEvidenceStorage(storage_bucket)
         else:
-            self.storage = LocalEvidenceStorage(fallback_upload_dir or Path("../data/uploads"))
+            self.storage = LocalEvidenceStorage(
+                fallback_upload_dir or _DEFAULT_FALLBACK_UPLOAD_DIR
+            )
 
     def run_in_transaction(self, fn: Callable[[], Any]) -> Any:
-        # Firestore single-op writes in this adapter execute immediately;
-        # multi-document atomicity is handled in service order or Firestore transactions.
+        """Execute service callback; graph_version increments use Firestore transactions."""
+        # Core domain services perform reads/queries after writes inside callbacks
+        # (e.g., StationService.import_station_data validates after upserts), which
+        # Firestore's read-before-write transaction model disallows globally. Atomic
+        # graph_version updates use @firestore.transactional directly.
         return fn()
 
     def now_utc(self) -> datetime:
         return datetime.now(UTC)
-

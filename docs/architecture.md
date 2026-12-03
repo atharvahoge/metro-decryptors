@@ -1,7 +1,7 @@
-# ACCESS360 — Architecture
+# WayScout — Architecture
 
 ## 1. System Overview
-ACCESS360 is an Accessibility Intelligence & Journey Planning Platform for public transit stations. Unlike general shortest-path navigation tools, ACCESS360 models connected indoor station infrastructure as a versioned multi-level graph and prioritizes physical accessibility compliance, verification provenance, data freshness, and disruption-aware revalidation.
+WayScout (by *Metro Decryptors*) is an Accessibility Intelligence & Journey Planning Platform for public transit stations. Unlike general shortest-path navigation tools, WayScout models connected indoor station infrastructure as a versioned multi-level graph and prioritizes physical accessibility compliance, verification provenance, data freshness, and disruption-aware revalidation.
 
 ```
 [ React + TypeScript + Vite Frontend ]

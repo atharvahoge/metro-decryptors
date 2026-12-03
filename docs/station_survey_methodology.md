@@ -1,4 +1,4 @@
-# ACCESS360 — Station Survey Methodology
+# WayScout — Station Survey Methodology
 
 ## Principles
 1. **Never Invent Measurements:** Any unmeasured width, gradient, door opening, or lighting attribute must remain `null` (`UNKNOWN`).

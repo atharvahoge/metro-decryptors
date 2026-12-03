@@ -16,5 +16,5 @@ make install
 make migrate
 make seed
 
-echo "ACCESS360 setup complete. Run 'make dev' to start backend (8000) and frontend (5173)."
+echo "WayScout setup complete. Run 'make dev' to start backend (8000) and frontend (5173)."
 

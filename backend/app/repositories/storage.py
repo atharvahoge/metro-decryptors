@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
-from app.domain.exceptions import NotFoundError, ValidationError
+from app.domain.exceptions import ExternalServiceUnavailableError, NotFoundError, ValidationError
+
+logger = logging.getLogger("access360.storage")
 
 ALLOWED_EVIDENCE_MIME_TYPES: dict[str, str] = {
     "image/jpeg": ".jpg",
@@ -16,6 +19,8 @@ ALLOWED_EVIDENCE_MIME_TYPES: dict[str, str] = {
 
 def validate_image_magic_bytes(content: bytes, declared_mime: str) -> None:
     """Verify uploaded file header bytes match the declared image MIME type."""
+    if not content:
+        raise ValidationError("Uploaded file is empty.")
     if declared_mime == "image/jpeg":
         if not content.startswith(b"\xff\xd8\xff"):
             raise ValidationError("File content does not match JPEG signature.")
@@ -30,9 +35,18 @@ def validate_image_magic_bytes(content: bytes, declared_mime: str) -> None:
 
 
 def validate_upload_filename(stored_filename: str) -> str:
-    """Prevent path traversal by ensuring a flat basename."""
+    """Prevent path traversal and unsafe characters by enforcing a flat basename."""
+    if (
+        not stored_filename
+        or "\x00" in stored_filename
+        or "/" in stored_filename
+        or "\\" in stored_filename
+        or ".." in stored_filename
+        or stored_filename.startswith(".")
+    ):
+        raise ValidationError("Invalid evidence filename.")
     clean = Path(stored_filename).name
-    if not clean or clean != stored_filename or ".." in stored_filename:
+    if not clean or clean != stored_filename:
         raise ValidationError("Invalid evidence filename.")
     return clean
 
@@ -53,6 +67,8 @@ class LocalEvidenceStorage:
         content_type: str,
     ) -> str:
         safe_name = validate_upload_filename(stored_filename)
+        if not content:
+            raise ValidationError("Uploaded file is empty.")
         if content_type not in ALLOWED_EVIDENCE_MIME_TYPES:
             raise ValidationError("Unsupported evidence image type.")
         target = (self.base_dir / safe_name).resolve()
@@ -70,9 +86,11 @@ class LocalEvidenceStorage:
 
 
 class FirebaseEvidenceStorage:
-    """Firebase Cloud Storage adapter for production evidence blobs."""
+    """Firebase Cloud Storage adapter for private production evidence blobs."""
 
     def __init__(self, bucket: Any) -> None:
+        if bucket is None:
+            raise ExternalServiceUnavailableError("Firebase Storage bucket is not configured.")
         self.bucket = bucket
 
     def store_bytes(
@@ -84,16 +102,33 @@ class FirebaseEvidenceStorage:
         content_type: str,
     ) -> str:
         safe_name = validate_upload_filename(stored_filename)
+        if not content:
+            raise ValidationError("Uploaded file is empty.")
         if content_type not in ALLOWED_EVIDENCE_MIME_TYPES:
             raise ValidationError("Unsupported evidence image type.")
-        blob = self.bucket.blob(f"evidence/{safe_name}")
-        blob.upload_from_string(content, content_type=content_type)
-        return f"gs://{self.bucket.name}/evidence/{safe_name}"
+        try:
+            blob = self.bucket.blob(f"evidence/{safe_name}")
+            blob.upload_from_string(content, content_type=content_type)
+        except Exception as exc:
+            logger.warning("Firebase Storage upload failed: %s", type(exc).__name__)
+            raise ExternalServiceUnavailableError(
+                "Evidence upload failed due to cloud storage unavailability."
+            ) from exc
+        bucket_name = getattr(self.bucket, "name", "default")
+        return f"gs://{bucket_name}/evidence/{safe_name}"
 
     def read_bytes(self, stored_filename: str) -> bytes:
         safe_name = validate_upload_filename(stored_filename)
-        blob = self.bucket.blob(f"evidence/{safe_name}")
-        if not blob.exists():
-            raise NotFoundError("Evidence file not found.")
-        return blob.download_as_bytes()
+        try:
+            blob = self.bucket.blob(f"evidence/{safe_name}")
+            if not blob.exists():
+                raise NotFoundError("Evidence file not found.")
+            return blob.download_as_bytes()
+        except NotFoundError:
+            raise
+        except Exception as exc:
+            logger.warning("Firebase Storage read failed: %s", type(exc).__name__)
+            raise ExternalServiceUnavailableError(
+                "Evidence retrieval failed due to cloud storage unavailability."
+            ) from exc
 

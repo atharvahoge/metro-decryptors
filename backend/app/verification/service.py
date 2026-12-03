@@ -357,7 +357,7 @@ def system_actor() -> User:
     return User(
         id="system",
         email="system@access360.local",
-        display_name="ACCESS360 System",
+        display_name="WayScout System",
         role=UserRole.ADMIN,
     )
 

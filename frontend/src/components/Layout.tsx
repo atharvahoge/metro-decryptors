@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -37,7 +37,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
     staleTime: 60000,
   });
 
+  const stationOptions = stationsQuery.data?.length
+    ? stationsQuery.data
+    : [{ id: 'synthetic-demo-station', name: 'WayScout Synthetic Demo Station', is_synthetic_demo: true, disclaimer_text: null }];
+
   const activeStation = stationsQuery.data?.find((s) => s.id === stationId);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const navItems = [
     { to: '/', label: t.navDashboard, icon: Activity },
@@ -55,7 +68,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded bg-navy-900 focus:px-4 focus:py-2 focus:text-white"
       >
-        Skip to main content
+        {t.skipToContent}
       </a>
 
       <header className="bg-navy-900 text-white border-b border-navy-800 sticky top-0 z-30">
@@ -66,12 +79,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 to="/"
                 className="flex items-center gap-2.5 font-bold tracking-tight text-white hover:text-teal-100"
               >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-white font-mono text-sm">
-                  A360
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-white font-mono text-sm shrink-0">
+                  WS
                 </span>
                 <span className="truncate">
                   <span className="block text-base leading-tight">{t.appName}</span>
-                  <span className="hidden sm:block text-[11px] font-normal text-slate-300">
+                  <span className="hidden sm:block text-[11px] font-normal text-slate-300 truncate">
                     {t.tagline}
                   </span>
                 </span>
@@ -80,7 +93,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             <div className="flex items-center gap-2 sm:gap-3">
               <label htmlFor="station-select" className="sr-only">
-                Active Station
+                {t.activeStationLabel}
               </label>
               <select
                 id="station-select"
@@ -88,16 +101,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 onChange={(e) => setStationId(e.target.value)}
                 className="hidden md:block rounded-md bg-navy-800 border border-navy-700 px-2.5 py-1.5 text-xs text-white max-w-[220px]"
               >
-                {(stationsQuery.data || [{ id: 'synthetic-demo-station', name: 'ACCESS360 Synthetic Demo Station' }]).map(
-                  (s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  )
-                )}
+                {stationOptions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
               </select>
 
-              <div role="group" aria-label="Language selection" className="flex rounded-md bg-navy-800 p-0.5 border border-navy-700">
+              <div
+                role="group"
+                aria-label="Language selection"
+                className="flex rounded-md bg-navy-800 p-0.5 border border-navy-700"
+              >
                 {(['en', 'hi', 'mr'] as SupportedLanguage[]).map((lang) => (
                   <button
                     key={lang}
@@ -118,8 +133,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 className="lg:hidden rounded-md p-2 text-slate-200 hover:bg-navy-800"
-                aria-label="Toggle navigation menu"
+                aria-label={t.toggleNavMenu}
                 aria-expanded={mobileOpen}
+                aria-controls="mobile-nav-drawer"
                 onClick={() => setMobileOpen((v) => !v)}
               >
                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -153,9 +169,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {mobileOpen && (
           <nav
+            id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-navy-800 bg-navy-900 px-4 py-3 space-y-1"
+            className="lg:hidden border-t border-navy-800 bg-navy-900 px-4 py-3 space-y-2"
           >
+            <div className="md:hidden pb-2 border-b border-navy-800">
+              <label htmlFor="mobile-station-select" className="block text-[11px] text-slate-300 mb-1">
+                {t.activeStationLabel}
+              </label>
+              <select
+                id="mobile-station-select"
+                value={stationId}
+                onChange={(e) => setStationId(e.target.value)}
+                className="w-full rounded-md bg-navy-800 border border-navy-700 px-2.5 py-1.5 text-xs text-white"
+              >
+                {stationOptions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -225,7 +259,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               onClick={clearDisruptionNotice}
               className="rounded px-2 py-0.5 text-xs bg-teal-900 hover:bg-navy-900"
             >
-              Dismiss
+              {t.dismiss}
             </button>
           </div>
         </div>
@@ -237,11 +271,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-slate-200 bg-white py-4 text-xs text-slate-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between gap-2">
-          <span>ACCESS360 — Accessibility Intelligence Platform (WCAG 2.2 AA Target)</span>
-          <span>Verification, Freshness &amp; Constraints are always enforced server-side.</span>
+          <span>{t.footerTagline}</span>
+          <span>{t.footerGuarantee}</span>
         </div>
       </footer>
     </div>
   );
 }
-

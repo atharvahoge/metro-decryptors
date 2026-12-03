@@ -1,4 +1,4 @@
-# ACCESS360 — Data Dictionary
+# WayScout — Data Dictionary
 
 ## Core Entities
 

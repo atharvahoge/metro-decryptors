@@ -20,6 +20,7 @@ from app.schemas.api import (
     JourneySessionResponse,
     JourneyStatusResponse,
     ProfilePresetResponse,
+    RecentJourneySummary,
     ResolvedJourneyCardResponse,
     RouteRequest,
 )
@@ -51,6 +52,33 @@ def plan_journey(
         destination_node_id=req.destination_node_id,
         profile=profile,
     )
+
+
+@router.get("/journeys/recent", response_model=list[RecentJourneySummary])
+def list_recent_journeys(
+    station_id: str = "synthetic-demo-station",
+    limit: int = 10,
+    repos: RepositoryBundle = Depends(get_repos),
+) -> list[RecentJourneySummary]:
+    sessions = repos.journeys.list_route_sessions(station_id)[: min(max(limit, 1), 50)]
+    results: list[RecentJourneySummary] = []
+    for s in sessions:
+        primary = s.route_payload.get("primary_route") or {}
+        results.append(
+            RecentJourneySummary(
+                session_id=s.id,
+                station_id=s.station_id,
+                origin_node_id=s.origin_node_id,
+                destination_node_id=s.destination_node_id,
+                profile_type=s.profile.profile_type,
+                outcome=str(s.route_payload.get("outcome", "UNKNOWN")),
+                total_distance_m=primary.get("total_distance_m"),
+                graph_version=s.graph_version,
+                needs_revalidation=s.needs_revalidation,
+                calculated_at=s.calculated_at,
+            )
+        )
+    return results
 
 
 @router.get("/journeys/{session_id}/status", response_model=JourneyStatusResponse)
