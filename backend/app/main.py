@@ -37,11 +37,11 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
-        title="ACCESS360 API",
+        title="WayScout API",
         version="0.1.0",
         description=(
-            "Accessibility Intelligence & Journey Planning Platform API. "
-            "Know Before You Go. Move With Confidence."
+            "WayScout — Accessibility Intelligence & Journey Planning Platform API "
+            "(Metro Decryptors). Know Before You Go. Move With Confidence."
         ),
         lifespan=lifespan,
     )

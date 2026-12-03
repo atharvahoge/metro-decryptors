@@ -352,3 +352,35 @@ def test_station_survey_authoring_and_gtfs_pathways_import_roundtrip(client):
     assert graph["edges"][0]["provenance"] == "EXTERNAL_IMPORT"
     assert graph["edges"][0]["verification_status"] == "UNVERIFIED"
     assert graph["coverage"]["physically_surveyed_assets"] == 0
+
+
+def test_recent_journeys_returns_persisted_route_sessions(client):
+    profiles = client.get("/api/v1/profiles")
+    assert profiles.status_code == 200
+    assert "GENERAL" in profiles.json()["presets"]
+
+    res = client.post(
+        "/api/v1/journeys/route",
+        json={
+            "station_id": "synthetic-demo-station",
+            "origin_node_id": "node-ent-east",
+            "destination_node_id": "node-platform-1",
+            "profile_type": "GENERAL",
+        },
+    )
+    assert res.status_code == 200
+    recent = client.get("/api/v1/journeys/recent?station_id=synthetic-demo-station")
+    assert recent.status_code == 200
+    items = recent.json()
+    assert len(items) >= 1
+    assert items[0]["session_id"] == res.json()["session_id"]
+    assert items[0]["profile_type"] == "GENERAL"
+    assert items[0]["outcome"] == "VERIFIED_ACCESSIBLE_FOUND"
+    assert items[0]["total_distance_m"] == pytest.approx(90.0)
+
+
+def test_settings_port_prefers_cloud_run_port():
+    from app.config import Settings
+
+    assert Settings(app_port=8000, port=None).resolved_port == 8000
+    assert Settings(app_port=8000, port=8080).resolved_port == 8080

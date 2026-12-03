@@ -246,3 +246,39 @@ def test_dijkstra_cost_weights_always_non_negative():
         )
         assert cost >= 0.5
 
+
+def test_general_commuter_allows_stairs_while_still_excluding_confirmed_unavailable():
+    bundle = build_synthetic_demo_bundle()
+    wheelchair_res = _compute(bundle, MobilityProfileType.WHEELCHAIR)
+    assert wheelchair_res.primary_route is not None
+
+    res = _compute(bundle, MobilityProfileType.GENERAL)
+    assert res.outcome == RouteOutcomeType.VERIFIED_ACCESSIBLE_FOUND
+    assert res.primary_route is not None
+    # General commuter takes shorter stairway path (90.0m) whereas wheelchair takes Lift A (96.3m)
+    assert res.primary_route.total_distance_m == pytest.approx(90.0)
+    assert res.primary_route.total_distance_m < (wheelchair_res.primary_route.total_distance_m or 0.0)
+    assert "node-l0-stair-base" in res.primary_route.node_ids
+    assert "node-l2-stair-top" in res.primary_route.node_ids
+    assert any(s.facility_asset_id == "asset-stairs-c" for s in res.primary_route.steps)
+    assert "node-l1-unverified-corridor" not in res.primary_route.node_ids
+
+    # Confirmed unavailable stairway must still be excluded for GENERAL commuters
+    now = datetime.now(UTC)
+    for idx, asset in enumerate(bundle["assets"]):
+        if asset.id == "asset-stairs-c":
+            bundle["assets"][idx] = refresh_asset_dimensions(
+                asset.model_copy(
+                    update={"operational_status": OperationalStatus.CONFIRMED_UNAVAILABLE}
+                ),
+                now,
+            )
+
+    rerouted = _compute(bundle, MobilityProfileType.GENERAL)
+    assert rerouted.outcome == RouteOutcomeType.VERIFIED_ACCESSIBLE_FOUND
+    assert rerouted.primary_route is not None
+    assert "node-l0-stair-base" not in rerouted.primary_route.node_ids
+    assert any(s.facility_asset_id == "asset-lift-a" for s in rerouted.primary_route.steps)
+    excluded_ids = {e.edge_id for e in rerouted.excluded_edges}
+    assert {"edge-stair-c-l0-l1", "edge-stair-c-l1-l2"}.issubset(excluded_ids)
+
