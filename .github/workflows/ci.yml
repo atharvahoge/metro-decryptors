@@ -1,0 +1,39 @@
+name: ACCESS360 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend
+        run: pip install -e "backend/[dev]"
+      - name: Ruff lint
+        run: cd backend && ruff check app tests
+      - name: Pytest
+        run: cd backend && pytest -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend
+        run: cd frontend && npm ci
+      - name: Lint and typecheck
+        run: cd frontend && npm run lint && npm run typecheck
+      - name: Unit tests
+        run: cd frontend && npm test -- --run
+      - name: Build
+        run: cd frontend && npm run build
+

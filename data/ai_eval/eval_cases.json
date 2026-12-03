@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "description": "ACCESS360 reproducible AI evaluation fixture set (30 cases across preference extraction, multilingual voice reports, and signage interpretation descriptions). Does not represent live accuracy claims until executed against a configured Gemini API key.",
+    "total_cases": 30
+  },
+  "preference_extraction_cases": [
+    {"id": "pref-01", "language": "en", "input": "I use a wheelchair and want a step-free route with no stairs.", "expected_profile": "WHEELCHAIR", "expected_step_free": true},
+    {"id": "pref-02", "language": "en", "input": "Travelling with a baby stroller, please avoid stairs and narrow gates.", "expected_profile": "STROLLER", "expected_step_free": true},
+    {"id": "pref-03", "language": "en", "input": "I am an elderly commuter and need benches to rest along the way.", "expected_profile": "ELDERLY", "expected_step_free": false},
+    {"id": "pref-04", "language": "en", "input": "I have low vision and rely on tactile paving and handrails.", "expected_profile": "LOW_VISION", "expected_step_free": false},
+    {"id": "pref-05", "language": "en", "input": "Avoid long walks and prefer lifts over ramps.", "expected_profile": "ELDERLY", "expected_step_free": false},
+    {"id": "pref-06", "language": "en", "input": "Electric wheelchair requiring at least 1m clear width and gentle slope.", "expected_profile": "WHEELCHAIR", "expected_step_free": true},
+    {"id": "pref-07", "language": "hi", "input": "मैं व्हीलचेयर उपयोग करता हूँ, कृपया बिना सीढ़ियों वाला रास्ता दिखाएँ।", "expected_profile": "WHEELCHAIR", "expected_step_free": true},
+    {"id": "pref-08", "language": "hi", "input": "मेरे पास बच्चे की ट्रॉली है, लिफ्ट या रैंप वाला मार्ग दें।", "expected_profile": "STROLLER", "expected_step_free": true},
+    {"id": "pref-09", "language": "hi", "input": "बुज़ुर्ग यात्री के लिए कम चलने और बैठने की जगह वाला रास्ता चाहिए।", "expected_profile": "ELDERLY", "expected_step_free": false},
+    {"id": "pref-10", "language": "hi", "input": "कम दृष्टि है, स्पर्शनीय मार्गदर्शन और रेलिंग वाला रास्ता बताएं।", "expected_profile": "LOW_VISION", "expected_step_free": false},
+    {"id": "pref-11", "language": "mr", "input": "मी व्हीलचेअर वापरतो, मला पायऱ्यांशिवाय मार्ग हवा आहे.", "expected_profile": "WHEELCHAIR", "expected_step_free": true},
+    {"id": "pref-12", "language": "mr", "input": "लहान मुलाची स्ट्रोलर आहे, लिफ्ट किंवा रॅम्पचा मार्ग दाखवा.", "expected_profile": "STROLLER", "expected_step_free": true},
+    {"id": "pref-13", "language": "mr", "input": "ज्येष्ठ नागरिकांसाठी कमी चालणे आणि बसण्याची सोय असलेला मार्ग हवा.", "expected_profile": "ELDERLY", "expected_step_free": false},
+    {"id": "pref-14", "language": "mr", "input": "दृष्टी कमी आहे, टॅक्टाईल पट्ट्या आणि हँडरेल असलेला मार्ग निवडा.", "expected_profile": "LOW_VISION", "expected_step_free": false},
+    {"id": "pref-15", "language": "en", "input": "I prefer avoiding steep ramps if a lift is working.", "expected_profile": "WHEELCHAIR", "expected_step_free": true}
+  ],
+  "voice_report_cases": [
+    {"id": "voice-01", "language": "en", "transcript": "Lift A at the concourse is stuck and the call button is blinking red.", "expected_issue_type": "LIFT_NOT_FUNCTIONING"},
+    {"id": "voice-02", "language": "en", "transcript": "Cleaning barricades are blocking the accessible ramp near the east plaza.", "expected_issue_type": "RAMP_BLOCKED"},
+    {"id": "voice-03", "language": "en", "transcript": "The wide wheelchair fare gate G1 paddle is jammed shut.", "expected_issue_type": "ACCESS_GATE_OBSTRUCTION"},
+    {"id": "voice-04", "language": "en", "transcript": "Floor tiles are broken and uneven outside ticketing counter.", "expected_issue_type": "BROKEN_SURFACE"},
+    {"id": "voice-05", "language": "en", "transcript": "Luggage carts are blocking the tactile corridor path.", "expected_issue_type": "PATHWAY_OBSTRUCTION"},
+    {"id": "voice-06", "language": "en", "transcript": "Platform directional sign for Lift A has fallen down.", "expected_issue_type": "SIGNAGE_ISSUE"},
+    {"id": "voice-07", "language": "hi", "transcript": "लिफ्ट ए काम नहीं कर रही है, दरवाजा नहीं खुल रहा।", "expected_issue_type": "LIFT_NOT_FUNCTIONING"},
+    {"id": "voice-08", "language": "hi", "transcript": "रैंप के रास्ते में निर्माण सामग्री रखी है और रास्ता बंद है।", "expected_issue_type": "RAMP_BLOCKED"},
+    {"id": "voice-09", "language": "mr", "transcript": "तिकीट काउंटरजवळची लिफ्ट बंद आहे आणि बटण काम करत नाही.", "expected_issue_type": "LIFT_NOT_FUNCTIONING"},
+    {"id": "voice-10", "language": "mr", "transcript": "व्हीलचेअरचे मोठे गेट अडकले आहे आणि उघडत नाही.", "expected_issue_type": "ACCESS_GATE_OBSTRUCTION"}
+  ],
+  "signage_guidance_cases": [
+    {"id": "sign-01", "description": "Blue wheelchair + elevator icon with right arrow and text 'LIFT TO PLATFORM 1 & 2'", "expected_keyword": "Lift"},
+    {"id": "sign-02", "description": "Yellow tactile sign reading 'ACCESSIBLE RAMP 1:12 -> CONCOURSE'", "expected_keyword": "Ramp"},
+    {"id": "sign-03", "description": "White sign with 'WIDE GATE / STROLLER & WHEELCHAIR ACCESS'", "expected_keyword": "Gate"},
+    {"id": "sign-04", "description": "Braille and high-contrast sign 'ACCESSIBLE RESTROOM - LEVEL L1'", "expected_keyword": "Restroom"},
+    {"id": "sign-05", "description": "Overhead sign 'ASSISTANCE DESK <- 15m | EXIT EAST ->'", "expected_keyword": "Assistance"}
+  ]
+}
+

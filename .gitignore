@@ -1,0 +1,48 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+service-account*.json
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local uploaded content
+data/uploads/*
+!data/uploads/.gitkeep
+uploads/
+
+# Test & coverage outputs
+playwright-report/
+frontend/playwright-report/
+test-results/
+frontend/test-results/
+coverage/
+
+# Editor and operating system
+.DS_Store
+.vscode/
+.idea/
