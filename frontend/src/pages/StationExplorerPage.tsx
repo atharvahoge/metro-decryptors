@@ -3,21 +3,28 @@ import { useQuery } from '@tanstack/react-query';
 import { useAppContext } from '../app/AppContext';
 import { AssetInspectorPanel } from '../components/AssetInspectorPanel';
 import { IndoorGraphSvg } from '../components/IndoorGraphSvg';
+import { ErrorState, LoadingState } from '../components/QueryStateCard';
 import { api } from '../services/api';
 import {
   loadStationGraphFromCache,
   saveStationGraphToCache,
 } from '../services/offlineCache';
-import type { InfrastructureNode } from '../types/api';
+import type { InfrastructureNode, PathwayEdge } from '../types/api';
 
 export function StationExplorerPage() {
-  const { stationId, t, activeSession } = useAppContext();
+  const { stationId, t, activeSession, isOnline } = useAppContext();
   const [selectedNode, setSelectedNode] = useState<InfrastructureNode | null>(null);
+  const [selectedEdge, setSelectedEdge] = useState<PathwayEdge | null>(null);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
 
   const graphQuery = useQuery({
     queryKey: ['station-graph', stationId],
     queryFn: () => api.getStationGraph(stationId),
+  });
+
+  const incidentsQuery = useQuery({
+    queryKey: ['public-incidents', stationId],
+    queryFn: () => api.listPublicIncidents(stationId),
   });
 
   useEffect(() => {
@@ -27,12 +34,15 @@ export function StationExplorerPage() {
   }, [graphQuery.data]);
 
   const cached = loadStationGraphFromCache();
-  const graph = graphQuery.data || (graphQuery.isError ? cached?.graph : undefined);
+  const usingCachedFallback = !graphQuery.data && graphQuery.isError && cached?.graph.station.id === stationId;
+  const graph = graphQuery.data || (usingCachedFallback ? cached?.graph : undefined);
 
   const selectedAsset =
     graph?.assets.find((a) => a.id === selectedAssetId) ||
     (selectedNode?.facility_asset_id
       ? graph?.assets.find((a) => a.id === selectedNode.facility_asset_id) || null
+      : selectedEdge?.facility_asset_id
+      ? graph?.assets.find((a) => a.id === selectedEdge.facility_asset_id) || null
       : null);
 
   const highlightedNodeIds =
@@ -51,9 +61,7 @@ export function StationExplorerPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-navy-900">
             {t.stationExplorerTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Indoor floor-plan coordinates (not GPS). Click or keyboard-focus any node to inspect physical measurements, verification, and freshness.
-          </p>
+          <p className="text-xs sm:text-sm text-slate-600">{t.explorerSubtitle}</p>
         </div>
         {graph && (
           <div className="text-xs font-mono bg-white border border-slate-200 rounded-lg px-3 py-1.5">
@@ -65,10 +73,23 @@ export function StationExplorerPage() {
         )}
       </div>
 
-      {graphQuery.isLoading && !graph && (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
-          Loading station pathway graph…
+      {(!isOnline || usingCachedFallback) && cached && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+        >
+          Showing cached station topology from{' '}
+          <span className="font-mono">{new Date(cached.cachedAt).toLocaleString()}</span>. Live operational status cannot be verified offline.
         </div>
+      )}
+
+      {graphQuery.isLoading && !graph && <LoadingState message="Loading station pathway graph…" />}
+
+      {graphQuery.isError && !graph && (
+        <ErrorState
+          message={`Unable to load station graph: ${(graphQuery.error as Error).message}`}
+          onRetry={() => graphQuery.refetch()}
+        />
       )}
 
       {graph && (
@@ -82,9 +103,16 @@ export function StationExplorerPage() {
               highlightedNodeIds={highlightedNodeIds}
               highlightedEdgeIds={highlightedEdgeIds}
               selectedNodeId={selectedNode?.id || null}
+              selectedEdgeId={selectedEdge?.id || null}
               onSelectNode={(n) => {
                 setSelectedNode(n);
+                setSelectedEdge(null);
                 setSelectedAssetId(n.facility_asset_id);
+              }}
+              onSelectEdge={(edge) => {
+                setSelectedEdge(edge);
+                setSelectedNode(null);
+                setSelectedAssetId(edge.facility_asset_id);
               }}
               onSelectAsset={(aid) => setSelectedAssetId(aid)}
             />
@@ -93,13 +121,15 @@ export function StationExplorerPage() {
           <div className="space-y-4">
             <AssetInspectorPanel
               selectedNode={selectedNode}
+              selectedEdge={selectedEdge}
               selectedAsset={selectedAsset}
+              stationName={graph.station.name}
+              floors={graph.floors}
+              incidents={incidentsQuery.data || []}
             />
 
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <h2 className="text-sm font-bold text-navy-900 mb-2">
-                Quick Asset Selector
-              </h2>
+              <h2 className="text-sm font-bold text-navy-900 mb-2">Quick Asset Selector</h2>
               <div className="flex flex-wrap gap-1.5">
                 {graph.assets.map((asset) => (
                   <button
@@ -107,10 +137,11 @@ export function StationExplorerPage() {
                     type="button"
                     onClick={() => {
                       setSelectedAssetId(asset.id);
+                      setSelectedEdge(null);
                       const matchingNode = graph.nodes.find(
                         (n) => n.facility_asset_id === asset.id
                       );
-                      if (matchingNode) setSelectedNode(matchingNode);
+                      setSelectedNode(matchingNode || null);
                     }}
                     className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
                       selectedAssetId === asset.id

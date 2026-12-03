@@ -1,5 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Layers, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Layers,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { useAppContext } from '../app/AppContext';
 import type {
   FacilityAsset,
   InfrastructureNode,
@@ -15,9 +25,31 @@ interface IndoorGraphSvgProps {
   highlightedNodeIds?: string[];
   highlightedEdgeIds?: string[];
   selectedNodeId?: string | null;
+  selectedEdgeId?: string | null;
   onSelectNode?: (node: InfrastructureNode) => void;
+  onSelectEdge?: (edge: PathwayEdge) => void;
   onSelectAsset?: (assetId: string) => void;
 }
+
+const NODE_TYPE_CODE: Record<string, string> = {
+  ENTRANCE: 'IN',
+  EXIT: 'EX',
+  TICKETING_COUNTER: 'TK',
+  TICKET_VENDING_MACHINE: 'TV',
+  AUTOMATIC_GATE: 'GT',
+  CORRIDOR: 'CR',
+  LIFT: 'LF',
+  LIFT_LOBBY: 'LL',
+  RAMP: 'RM',
+  STAIRS: 'ST',
+  LANDING: 'LD',
+  PLATFORM: 'PL',
+  WAITING_AREA: 'WT',
+  RESTING_POINT: 'RS',
+  ACCESSIBLE_RESTROOM: 'WC',
+  ASSISTANCE_DESK: 'AS',
+  TRAIN_BOARDING_POINT: 'TB',
+};
 
 export function IndoorGraphSvg({
   floors,
@@ -27,9 +59,12 @@ export function IndoorGraphSvg({
   highlightedNodeIds = [],
   highlightedEdgeIds = [],
   selectedNodeId = null,
+  selectedEdgeId = null,
   onSelectNode,
+  onSelectEdge,
   onSelectAsset,
 }: IndoorGraphSvgProps) {
+  const { t } = useAppContext();
   const sortedFloors = useMemo(
     () => [...floors].sort((a, b) => a.level_order - b.level_order),
     [floors]
@@ -37,6 +72,9 @@ export function IndoorGraphSvg({
   const [activeFloorId, setActiveFloorId] = useState<string>('ALL');
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
+    null
+  );
 
   const assetMap = useMemo(() => {
     const map = new Map<string, FacilityAsset>();
@@ -63,7 +101,7 @@ export function IndoorGraphSvg({
   // Stacked multi-floor view puts L2 at top, L1 middle, L0 bottom so vertical transitions are intuitive
   const getNodeCoords = (node: InfrastructureNode): { x: number; y: number } => {
     const floorIdx = floorIndexMap.get(node.floor_id) ?? 0;
-    const rawX = node.indoor_x ?? 120 + (node.display_name.length * 17) % 700;
+    const rawX = node.indoor_x ?? 120 + ((node.display_name.length * 17) % 700);
     const rawY = node.indoor_y ?? 140;
 
     if (activeFloorId !== 'ALL') {
@@ -122,7 +160,7 @@ export function IndoorGraphSvg({
       return {
         stroke: '#BE123C',
         dash: '4 4',
-        width: isRoute ? 5 : 3,
+        width: isRoute ? 5 : 3.2,
         label: 'Confirmed Unavailable',
       };
     }
@@ -130,7 +168,7 @@ export function IndoorGraphSvg({
       return {
         stroke: '#C2410C',
         dash: '6 3',
-        width: isRoute ? 5 : 3,
+        width: isRoute ? 5 : 3.2,
         label: 'Reported Down (Unverified)',
       };
     }
@@ -159,7 +197,7 @@ export function IndoorGraphSvg({
       return {
         stroke: '#D97706',
         dash: '8 4',
-        width: 2.5,
+        width: 2.6,
         label: 'Stale / Unverified / Unknown',
       };
     }
@@ -174,15 +212,43 @@ export function IndoorGraphSvg({
     return {
       stroke: '#0F766E',
       dash: undefined,
-      width: 2.5,
+      width: 2.6,
       label: 'Step-Free Verified Pathway',
     };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if ((e.target as HTMLElement).closest('[role="button"]')) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: pan.x,
+      origY: pan.y,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!dragRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    setPan({
+      x: Math.round(dragRef.current.origX + dx / zoom),
+      y: Math.round(dragRef.current.origY + dy / zoom),
+    });
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current = null;
   };
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Station floor selector">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="tablist"
+          aria-label="Station floor selector"
+        >
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 mr-1">
             <Layers className="h-4 w-4 text-teal-600" aria-hidden="true" />
             Floors:
@@ -218,15 +284,51 @@ export function IndoorGraphSvg({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}
+            onClick={() => setPan((p) => ({ ...p, x: p.x + 60 }))}
+            aria-label="Pan station graph left"
+            className="rounded border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPan((p) => ({ ...p, y: p.y + 60 }))}
+            aria-label="Pan station graph up"
+            className="rounded border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
+          >
+            <ArrowUp className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPan((p) => ({ ...p, y: p.y - 60 }))}
+            aria-label="Pan station graph down"
+            className="rounded border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
+          >
+            <ArrowDown className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPan((p) => ({ ...p, x: p.x - 60 }))}
+            aria-label="Pan station graph right"
+            className="rounded border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100 mr-1"
+          >
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(1.9, +(z + 0.15).toFixed(2)))}
             aria-label="Zoom in station graph"
             className="rounded border border-slate-300 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
+          <span className="text-[11px] font-mono text-slate-600 px-1">
+            {Math.round(zoom * 100)}%
+          </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.65, +(z - 0.15).toFixed(2)))}
@@ -251,16 +353,20 @@ export function IndoorGraphSvg({
 
       {!hasIndoorCoords && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
-          Indoor layout coordinates are unavailable for this station; displaying structured topology graph without claiming physical dimensions.
+          Indoor layout coordinates are unavailable for this station; displaying structured schematic topology graph without claiming physical dimensions.
         </div>
       )}
 
-      <div className="relative bg-slate-50 overflow-auto max-h-[620px]">
+      <div className="relative bg-slate-50 overflow-auto max-h-[640px]">
         <svg
           role="img"
           aria-label="Indoor floor-aware station accessibility pathway graph"
           viewBox={`${-pan.x} ${-pan.y} ${1000 / zoom} ${totalHeight / zoom}`}
-          className="w-full min-w-[680px] h-auto select-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          className="w-full min-w-[680px] h-auto select-none cursor-grab active:cursor-grabbing"
         >
           {/* Floor Level Bands when viewing ALL floors */}
           {activeFloorId === 'ALL' &&
@@ -285,7 +391,8 @@ export function IndoorGraphSvg({
                     className="fill-navy-900 font-semibold"
                     fontSize={13}
                   >
-                    {floor.name} {floor.elevation_m !== null ? `(Elev: ${floor.elevation_m}m)` : ''}
+                    {floor.name}{' '}
+                    {floor.elevation_m !== null ? `(Elev: ${floor.elevation_m}m)` : ''}
                   </text>
                 </g>
               );
@@ -304,7 +411,7 @@ export function IndoorGraphSvg({
             />
           )}
 
-          {/* Pathway Edges */}
+          {/* Pathway Edges (interactive & keyboard focusable) */}
           {visibleEdges.map((edge) => {
             const src = nodeMap.get(edge.source_node_id);
             const dst = nodeMap.get(edge.target_node_id);
@@ -312,11 +419,60 @@ export function IndoorGraphSvg({
             const p1 = getNodeCoords(src);
             const p2 = getNodeCoords(dst);
             const style = getEdgeStyle(edge);
+            const isSelectedEdge = selectedEdgeId === edge.id;
             const midX = (p1.x + p2.x) / 2;
             const midY = (p1.y + p2.y) / 2;
 
+            const handleSelectEdge = () => {
+              onSelectEdge?.(edge);
+              if (edge.facility_asset_id) {
+                onSelectAsset?.(edge.facility_asset_id);
+              }
+            };
+
+            const edgeAsset = edge.facility_asset_id
+              ? assetMap.get(edge.facility_asset_id)
+              : undefined;
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = (-dy / len) * 7;
+            const ny = (dx / len) * 7;
+            const hitPoints = `${p1.x + nx},${p1.y + ny} ${p2.x + nx},${p2.y + ny} ${
+              p2.x - nx
+            },${p2.y - ny} ${p1.x - nx},${p1.y - ny}`;
+
             return (
-              <g key={edge.id}>
+              <g
+                key={edge.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Pathway ${edge.id}${
+                  edgeAsset ? ` (${edgeAsset.name})` : ''
+                }: ${style.label}${
+                  edge.distance_m !== null ? `, ${edge.distance_m} meters` : ''
+                }`}
+                className="cursor-pointer focus:outline-none"
+                onClick={handleSelectEdge}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelectEdge();
+                  }
+                }}
+              >
+                {isSelectedEdge && (
+                  <line
+                    x1={p1.x}
+                    y1={p1.y}
+                    x2={p2.x}
+                    y2={p2.y}
+                    stroke="#0F2942"
+                    strokeWidth={style.width + 5}
+                    strokeLinecap="round"
+                    opacity={0.3}
+                  />
+                )}
                 <line
                   x1={p1.x}
                   y1={p1.y}
@@ -332,6 +488,8 @@ export function IndoorGraphSvg({
                       : 0.95
                   }
                 />
+                {/* Polygon hit area guarantees non-zero bounding box even on horizontal/vertical edges */}
+                <polygon points={hitPoints} fill="transparent" />
                 {edge.distance_m !== null && (
                   <text
                     x={midX}
@@ -364,6 +522,7 @@ export function IndoorGraphSvg({
             else if (isHighlighted) fill = '#0D7377';
 
             const shortName = node.display_name.replace(/\s*\(L\d.*\)/, '');
+            const typeCode = NODE_TYPE_CODE[node.node_type] || 'ND';
 
             return (
               <g
@@ -394,7 +553,7 @@ export function IndoorGraphSvg({
                   <circle
                     cx={x}
                     cy={y}
-                    r={16}
+                    r={17}
                     fill="none"
                     stroke={isSelected ? '#0F2942' : '#0D7377'}
                     strokeWidth={3}
@@ -403,14 +562,25 @@ export function IndoorGraphSvg({
                 <circle
                   cx={x}
                   cy={y}
-                  r={10.5}
+                  r={12}
                   fill={fill}
                   stroke="#FFFFFF"
                   strokeWidth={2.5}
                 />
+                <text
+                  x={x}
+                  y={y + 3}
+                  textAnchor="middle"
+                  fontSize={7.5}
+                  fontWeight={700}
+                  fill="#FFFFFF"
+                  className="font-mono pointer-events-none"
+                >
+                  {typeCode}
+                </text>
                 <rect
                   x={x - 66}
-                  y={y + 13}
+                  y={y + 14}
                   width={132}
                   height={17}
                   rx={4}
@@ -418,7 +588,7 @@ export function IndoorGraphSvg({
                 />
                 <text
                   x={x}
-                  y={y + 25}
+                  y={y + 26}
                   textAnchor="middle"
                   fontSize={9.5}
                   className="fill-slate-900 font-medium"
@@ -431,48 +601,71 @@ export function IndoorGraphSvg({
         </svg>
       </div>
 
-      {/* Cross-floor connectors notice when viewing single floor */}
+      {/* Interactive Cross-floor connectors when viewing single floor */}
       {activeFloorId !== 'ALL' && crossFloorEdges.length > 0 && (
-        <div className="border-t border-slate-200 bg-teal-50 px-4 py-2 text-xs text-teal-950">
-          <strong>Vertical Connectors to Other Floors:</strong>{' '}
-          {crossFloorEdges
-            .map((e) => {
+        <div className="border-t border-slate-200 bg-teal-50 px-4 py-2.5 text-xs text-teal-950 space-y-1.5">
+          <div className="font-semibold">Vertical Connectors to Other Floors:</div>
+          <div className="flex flex-wrap gap-1.5">
+            {crossFloorEdges.map((e) => {
               const s = nodeMap.get(e.source_node_id);
               const d = nodeMap.get(e.target_node_id);
-              return `${s?.display_name || e.source_node_id} ↔ ${d?.display_name || e.target_node_id}`;
-            })
-            .join(' | ')}
+              const targetNode = s && !visibleNodeIds.has(s.id) ? s : d;
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => {
+                    if (targetNode) {
+                      setActiveFloorId(targetNode.floor_id);
+                      onSelectNode?.(targetNode);
+                    }
+                    onSelectEdge?.(e);
+                  }}
+                  className="rounded border border-teal-300 bg-white px-2 py-0.5 text-[11px] font-medium text-teal-900 hover:bg-teal-100"
+                >
+                  {s?.display_name || e.source_node_id} ↔ {d?.display_name || e.target_node_id}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
       {/* Explicit Accessible Legend */}
-      <div className="border-t border-slate-200 bg-white px-4 py-3 flex flex-wrap gap-4 text-xs text-slate-700">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-6 h-1 bg-teal-700" aria-hidden="true" />
-          Step-Free Verified
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-sky-600" aria-hidden="true" />
-          Accessible Ramp
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-6 h-0.5 border-t-2 border-dotted border-slate-500" aria-hidden="true" />
-          Stairs (Not Step-Free)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-amber-600" aria-hidden="true" />
-          Stale / Unknown
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-orange-700" aria-hidden="true" />
-          Reported Down (Pending)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-rose-700" aria-hidden="true" />
-          Confirmed Unavailable
-        </span>
+      <div
+        aria-label={t.legendTitle}
+        className="border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-xs text-slate-700"
+      >
+        <div className="flex flex-wrap gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-6 h-1 bg-teal-700" aria-hidden="true" />
+            Step-Free Verified
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-sky-600" aria-hidden="true" />
+            Accessible Ramp
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-6 h-0.5 border-t-2 border-dotted border-slate-500" aria-hidden="true" />
+            Stairs (Not Step-Free)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-amber-600" aria-hidden="true" />
+            Stale / Unknown
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-orange-700" aria-hidden="true" />
+            Reported Down (Pending)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-6 h-0.5 border-t-2 border-dashed border-rose-700" aria-hidden="true" />
+            Confirmed Unavailable
+          </span>
+        </div>
+        <div className="text-[11px] text-slate-500 font-mono">
+          Node Badges: IN Entrance • EX Exit • TK Ticketing • GT Gate • CR Corridor • LF Lift • RM Ramp • ST Stairs • PL Platform • RS Rest • AS Assistance
+        </div>
       </div>
     </div>
   );
 }
-

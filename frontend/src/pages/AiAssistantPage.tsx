@@ -1,12 +1,23 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { AlertCircle, Camera, CheckCircle2, Sparkles } from 'lucide-react';
+import { AlertCircle, Camera, CheckCircle2, Mic, Sparkles } from 'lucide-react';
 import { useAppContext } from '../app/AppContext';
+import { ErrorState } from '../components/QueryStateCard';
 import { api } from '../services/api';
 
+interface BrowserSpeechRecognition {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+}
+
 export function AiAssistantPage() {
-  const { language, setAiDraftProfile, activeSession } = useAppContext();
+  const { language, t, setAiDraftProfile, setAiDraftIncident, activeSession } = useAppContext();
   const navigate = useNavigate();
 
   const statusQuery = useQuery({
@@ -19,6 +30,10 @@ export function AiAssistantPage() {
   );
   const [signageFile, setSignageFile] = useState<File | null>(null);
   const [signageConfirmed, setSignageConfirmed] = useState<boolean | null>(null);
+  const [voiceTranscript, setVoiceTranscript] = useState(
+    'Lift A near the concourse has its doors stuck and is not responding.'
+  );
+  const [voiceCaptureNote, setVoiceCaptureNote] = useState<string | null>(null);
   const [assistOutput, setAssistOutput] = useState<string | null>(null);
 
   const extractMutation = useMutation({
@@ -31,6 +46,10 @@ export function AiAssistantPage() {
       return api.aiInterpretSignage(signageFile, language, 'Metro station signage');
     },
     onSuccess: () => setSignageConfirmed(null),
+  });
+
+  const voiceMutation = useMutation({
+    mutationFn: () => api.aiParseVoiceReport(voiceTranscript, language),
   });
 
   const assistMutation = useMutation({
@@ -56,10 +75,57 @@ export function AiAssistantPage() {
         max_slope_percent: ext.max_slope_percent ?? undefined,
         prefer_resting_points: ext.prefer_resting_points,
         prefer_tactile_guidance: ext.prefer_tactile_guidance,
+        prefer_handrails: ext.prefer_handrails,
+        prefer_well_lit: ext.prefer_well_lit,
+        prefer_fewer_transfers: ext.prefer_fewer_transfers,
       },
       summary: ext.interpretation_summary,
     });
     navigate('/plan');
+  };
+
+  const applyParsedVoiceToReport = () => {
+    const parsed = voiceMutation.data;
+    if (!parsed) return;
+    setAiDraftIncident({
+      issueType: parsed.suggested_issue_type,
+      assetHint: parsed.suggested_asset_hint,
+      description: parsed.cleaned_description,
+    });
+    navigate('/report');
+  };
+
+  const captureBrowserVoice = () => {
+    const SpeechCtor =
+      typeof window !== 'undefined'
+        ? (window as unknown as {
+            SpeechRecognition?: new () => BrowserSpeechRecognition;
+            webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+          }).SpeechRecognition ||
+          (window as unknown as {
+            webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+          }).webkitSpeechRecognition
+        : undefined;
+    if (!SpeechCtor) {
+      setVoiceCaptureNote(
+        'Browser speech recognition is unavailable here. Edit the transcript text manually below.'
+      );
+      return;
+    }
+    const rec = new SpeechCtor();
+    rec.lang = language === 'hi' ? 'hi-IN' : language === 'mr' ? 'mr-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    setVoiceCaptureNote('Listening…');
+    rec.onresult = (evt) => {
+      const text = evt.results?.[0]?.[0]?.transcript || '';
+      if (text) {
+        setVoiceTranscript(text);
+        setVoiceCaptureNote('Transcript captured. Review and click Parse Transcript.');
+      }
+    };
+    rec.onerror = (evt) => setVoiceCaptureNote(`Voice error (${evt.error}); edit manually.`);
+    rec.start();
   };
 
   return (
@@ -67,33 +133,45 @@ export function AiAssistantPage() {
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h1 className="text-xl font-bold text-navy-900 flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-teal-600" aria-hidden="true" />
-          Gemini Assistive Layer (Advisory Only)
+          {t.aiTitle}
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Gemini translates natural language preferences, reads station signage for user confirmation,
-          and explains verified routes in English, Hindi, and Marathi.{' '}
-          <strong>Gemini never modifies verified infrastructure or overrides routing constraints.</strong>
+          {t.aiSubtitle} <strong>{t.aiAdvisoryNote}</strong>
         </p>
 
         {statusQuery.data && !statusQuery.data.ai_available && (
           <div
             role="status"
-            className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2"
+            className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs sm:text-sm text-amber-950 space-y-2"
           >
-            <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <strong>AI Service Unavailable:</strong> {statusQuery.data.note}
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <strong>{t.aiUnavailableTitle}:</strong> {statusQuery.data.note}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 pl-6">
+              <Link
+                to="/plan"
+                className="rounded bg-navy-900 px-2.5 py-1 text-xs font-semibold text-white"
+              >
+                {t.navPlanner}
+              </Link>
+              <Link
+                to="/report"
+                className="rounded border border-amber-400 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950"
+              >
+                {t.navReport}
+              </Link>
             </div>
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Natural Language Preference Extraction */}
+        {/* 1. Natural Language Preference Extraction */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <h2 className="text-base font-bold text-navy-900">
-            1. Natural-Language Mobility Preferences
-          </h2>
+          <h2 className="text-base font-bold text-navy-900">{t.aiPrefSectionTitle}</h2>
           <textarea
             rows={3}
             aria-label="Describe your accessibility needs"
@@ -111,9 +189,7 @@ export function AiAssistantPage() {
           </button>
 
           {extractMutation.isError && (
-            <div role="alert" className="rounded border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900">
-              {(extractMutation.error as Error).message}
-            </div>
+            <ErrorState message={(extractMutation.error as Error).message} />
           )}
 
           {extractMutation.data && (
@@ -121,8 +197,16 @@ export function AiAssistantPage() {
               <div className="font-bold text-navy-900">
                 Review Extracted Constraints (User Confirmation Required):
               </div>
-              <div>Profile: <strong>{extractMutation.data.mobility_profile}</strong></div>
-              <div>Step-Free Required: <strong>{String(extractMutation.data.require_step_free)}</strong></div>
+              <div className="grid grid-cols-2 gap-1.5 font-mono">
+                <div>Profile: <strong>{extractMutation.data.mobility_profile}</strong></div>
+                <div>Step-Free: <strong>{String(extractMutation.data.require_step_free)}</strong></div>
+                <div>Min Width: <strong>{extractMutation.data.min_clear_width_m ?? 'Preset'}m</strong></div>
+                <div>Max Slope: <strong>{extractMutation.data.max_slope_percent ?? 'Preset'}%</strong></div>
+                <div>Resting Points: <strong>{String(extractMutation.data.prefer_resting_points)}</strong></div>
+                <div>Tactile Guidance: <strong>{String(extractMutation.data.prefer_tactile_guidance)}</strong></div>
+                <div>Handrails: <strong>{String(extractMutation.data.prefer_handrails)}</strong></div>
+                <div>Well Lit: <strong>{String(extractMutation.data.prefer_well_lit)}</strong></div>
+              </div>
               <div>Summary: {extractMutation.data.interpretation_summary}</div>
               {extractMutation.data.clarification_requests.length > 0 && (
                 <div className="text-amber-900">
@@ -141,14 +225,15 @@ export function AiAssistantPage() {
           )}
         </section>
 
-        {/* Station Signage Interpretation */}
+        {/* 2. Station Signage Interpretation */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
           <h2 className="text-base font-bold text-navy-900 flex items-center gap-1.5">
             <Camera className="h-4 w-4 text-teal-600" aria-hidden="true" />
-            2. Station Signage Photo Interpretation
+            {t.aiSignageSectionTitle}
           </h2>
           <p className="text-xs text-slate-600">
-            Upload a station sign photo. Results always require human confirmation and cannot create verified facilities or edges.
+            Upload a station sign photo. Results always require human confirmation and cannot create
+            verified facilities or edges.
           </p>
           <input
             type="file"
@@ -167,9 +252,7 @@ export function AiAssistantPage() {
           </button>
 
           {signageMutation.isError && (
-            <div role="alert" className="rounded border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900">
-              {(signageMutation.error as Error).message}
-            </div>
+            <ErrorState message={(signageMutation.error as Error).message} />
           )}
 
           {signageMutation.data && (
@@ -177,8 +260,23 @@ export function AiAssistantPage() {
               <div><strong>Recognised Text:</strong> {signageMutation.data.recognized_text}</div>
               <div><strong>Possible Meaning:</strong> {signageMutation.data.possible_meaning}</div>
               <div><strong>Direction:</strong> {signageMutation.data.direction_instruction}</div>
+              {signageMutation.data.referenced_facility && (
+                <div>
+                  <strong>Referenced Facility:</strong> {signageMutation.data.referenced_facility}
+                </div>
+              )}
               <div><strong>Confidence:</strong> {signageMutation.data.confidence_level}</div>
-              <div className="font-semibold text-navy-900">{signageMutation.data.confirmation_prompt}</div>
+              {signageMutation.data.ambiguity_warnings.length > 0 && (
+                <div className="text-amber-900">
+                  <strong>Warnings:</strong> {signageMutation.data.ambiguity_warnings.join('; ')}
+                </div>
+              )}
+              <div className="font-mono text-[11px] text-slate-600">
+                Graph Mutation Allowed: {String(signageMutation.data.can_modify_verified_graph)}
+              </div>
+              <div className="font-semibold text-navy-900">
+                {signageMutation.data.confirmation_prompt}
+              </div>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -197,7 +295,8 @@ export function AiAssistantPage() {
               </div>
               {signageConfirmed !== null && (
                 <div className="font-mono text-[11px] text-slate-600">
-                  User confirmation recorded locally: {signageConfirmed ? 'CONFIRMED' : 'FLAGGED_UNCERTAIN'} (Graph unchanged).
+                  User confirmation recorded locally:{' '}
+                  {signageConfirmed ? 'CONFIRMED' : 'FLAGGED_UNCERTAIN'} (Graph unchanged).
                 </div>
               )}
             </div>
@@ -205,30 +304,94 @@ export function AiAssistantPage() {
         </section>
       </div>
 
-      {/* Multilingual Route Guidance */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-        <h2 className="text-base font-bold text-navy-900">
-          3. Multilingual Assistive Summary ({language.toUpperCase()})
-        </h2>
-        <button
-          type="button"
-          onClick={() => assistMutation.mutate()}
-          disabled={assistMutation.isPending}
-          className="rounded-lg bg-teal-600 hover:bg-teal-500 px-4 py-2 text-xs font-semibold text-white"
-        >
-          {assistMutation.isPending ? 'Generating…' : 'Explain Current Route in Selected Language'}
-        </button>
-        {assistMutation.isError && (
-          <div role="alert" className="rounded border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900">
-            {(assistMutation.error as Error).message}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* 3. Voice Report Transcript Parsing */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-navy-900">{t.aiVoiceSectionTitle}</h2>
+            <button
+              type="button"
+              onClick={captureBrowserVoice}
+              className="inline-flex items-center gap-1 rounded border border-teal-300 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-900 hover:bg-teal-100"
+            >
+              <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.incidentVoiceBtn}
+            </button>
           </div>
-        )}
-        {assistOutput && (
-          <pre className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
-            {assistOutput}
-          </pre>
-        )}
-      </section>
+          {voiceCaptureNote && (
+            <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5">
+              {voiceCaptureNote}
+            </div>
+          )}
+          <textarea
+            rows={3}
+            aria-label="Voice report transcript"
+            value={voiceTranscript}
+            onChange={(e) => setVoiceTranscript(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => voiceMutation.mutate()}
+            disabled={voiceMutation.isPending}
+            className="rounded-lg bg-navy-900 hover:bg-navy-800 px-4 py-2 text-xs font-semibold text-white"
+          >
+            {voiceMutation.isPending ? 'Parsing…' : 'Parse Voice Report'}
+          </button>
+
+          {voiceMutation.isError && (
+            <ErrorState message={(voiceMutation.error as Error).message} />
+          )}
+
+          {voiceMutation.data && (
+            <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-xs space-y-2">
+              <div>
+                <strong>Suggested Issue Type:</strong>{' '}
+                <span className="font-mono">{voiceMutation.data.suggested_issue_type}</span>
+              </div>
+              {voiceMutation.data.suggested_asset_hint && (
+                <div>
+                  <strong>Asset Hint:</strong> {voiceMutation.data.suggested_asset_hint}
+                </div>
+              )}
+              <div>
+                <strong>Cleaned Description:</strong> {voiceMutation.data.cleaned_description}
+              </div>
+              <button
+                type="button"
+                onClick={applyParsedVoiceToReport}
+                className="inline-flex items-center gap-1.5 rounded bg-teal-600 hover:bg-teal-500 px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Review &amp; Open in Report Form
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* 4. Multilingual Route Guidance */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+          <h2 className="text-base font-bold text-navy-900">
+            {t.aiAssistSectionTitle} ({language.toUpperCase()})
+          </h2>
+          <button
+            type="button"
+            onClick={() => assistMutation.mutate()}
+            disabled={assistMutation.isPending}
+            className="rounded-lg bg-teal-600 hover:bg-teal-500 px-4 py-2 text-xs font-semibold text-white"
+          >
+            {assistMutation.isPending ? 'Generating…' : 'Explain Current Route in Selected Language'}
+          </button>
+          {assistMutation.isError && (
+            <ErrorState message={(assistMutation.error as Error).message} />
+          )}
+          {assistOutput && (
+            <pre className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
+              {assistOutput}
+            </pre>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

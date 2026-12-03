@@ -6,11 +6,24 @@ import {
   saveLastRouteToCache,
 } from '../services/offlineCache';
 import type {
+  IncidentIssueType,
   JourneySessionResponse,
   MobilityProfileConfig,
   MobilityProfileType,
   SupportedLanguage,
 } from '../types/api';
+
+export interface AiDraftProfile {
+  profileType: MobilityProfileType;
+  overrides: Partial<MobilityProfileConfig>;
+  summary: string;
+}
+
+export interface AiDraftIncident {
+  issueType: IncidentIssueType;
+  assetHint: string | null;
+  description: string;
+}
 
 interface AppContextValue {
   stationId: string;
@@ -26,18 +39,12 @@ interface AppContextValue {
   revalidateActiveSession: () => Promise<void>;
   auth: StoredAuthSession | null;
   setAuth: (session: StoredAuthSession | null) => void;
-  aiDraftProfile: {
-    profileType: MobilityProfileType;
-    overrides: Partial<MobilityProfileConfig>;
-    summary: string;
-  } | null;
-  setAiDraftProfile: (
-    draft: {
-      profileType: MobilityProfileType;
-      overrides: Partial<MobilityProfileConfig>;
-      summary: string;
-    } | null
-  ) => void;
+  aiDraftProfile: AiDraftProfile | null;
+  setAiDraftProfile: (draft: AiDraftProfile | null) => void;
+  aiDraftIncident: AiDraftIncident | null;
+  setAiDraftIncident: (draft: AiDraftIncident | null) => void;
+  lastCaregiverToken: string | null;
+  setLastCaregiverToken: (token: string | null) => void;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -54,7 +61,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   });
   const [disruptionNotice, setDisruptionNotice] = useState<string | null>(null);
   const [auth, setAuthState] = useState<StoredAuthSession | null>(() => getStoredAuth());
-  const [aiDraftProfile, setAiDraftProfile] = useState<AppContextValue['aiDraftProfile']>(null);
+  const [aiDraftProfile, setAiDraftProfile] = useState<AiDraftProfile | null>(null);
+  const [aiDraftIncident, setAiDraftIncident] = useState<AiDraftIncident | null>(null);
+  const [lastCaregiverToken, setLastCaregiverToken] = useState<string | null>(null);
 
   const setAuth = (session: StoredAuthSession | null) => {
     setStoredAuth(session);
@@ -67,6 +76,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveLastRouteToCache(session);
     }
   };
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
@@ -163,6 +178,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setAuth,
         aiDraftProfile,
         setAiDraftProfile,
+        aiDraftIncident,
+        setAiDraftIncident,
+        lastCaregiverToken,
+        setLastCaregiverToken,
       }}
     >
       {children}

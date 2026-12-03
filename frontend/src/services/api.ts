@@ -182,6 +182,9 @@ export const api = {
       method: 'POST',
     }),
 
+  getAsset: (assetId: string) =>
+    request<FacilityAsset>(`/assets/${encodeURIComponent(assetId)}`),
+
   getAssetHistory: (assetId: string) =>
     request<{
       asset: FacilityAsset;
@@ -241,12 +244,36 @@ export const api = {
     return request<EvidenceFile>('/evidence/upload', { method: 'POST', body: fd });
   },
 
+  fetchEvidenceBlobUrl: async (fileId: string): Promise<string> => {
+    const auth = getStoredAuth();
+    const headers = new Headers();
+    if (auth?.access_token) {
+      headers.set('Authorization', `Bearer ${auth.access_token}`);
+    }
+    const res = await fetch(`${API_BASE_URL}/evidence/${encodeURIComponent(fileId)}`, {
+      headers,
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const data = await res.json();
+        detail = data.detail || detail;
+      } catch {
+        // ignore non-json
+      }
+      throw new ApiError(res.status, detail);
+    }
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  },
+
   submitIncident: (body: {
     station_id: string;
     asset_id: string;
     issue_type: IncidentIssueType;
     description: string;
     reporter_id?: string;
+    observed_at?: string;
     evidence_file_id?: string;
     is_simulated?: boolean;
   }) =>

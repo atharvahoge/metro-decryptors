@@ -24,7 +24,12 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProvider>
-        <BrowserRouter>
+        <BrowserRouter
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
           <Layout>
             <Routes>
               <Route path="/" element={<DashboardPage />} />
