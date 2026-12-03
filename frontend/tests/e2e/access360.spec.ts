@@ -4,7 +4,7 @@ declare const process: { env: Record<string, string | undefined> };
 
 const shotDir = process.env.SCREENSHOT_DIR || 'test-results/screenshots';
 
-test.describe('ACCESS360 End-to-End Real Stack Flow', () => {
+test.describe('WayScout End-to-End Real Stack Flow', () => {
   test('full commuter, citizen report, admin approval, rerouting, no-route, caregiver & mobile flow', async ({
     page,
   }) => {
@@ -18,11 +18,11 @@ test.describe('ACCESS360 End-to-End Real Stack Flow', () => {
       consoleErrors.push(err.message);
     });
 
-    // 1. Open ACCESS360 Dashboard
+    // 1. Open WayScout Dashboard
     await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: /ACCESS360 Synthetic Demo Station/i })
+      page.getByRole('heading', { name: /WayScout Synthetic Demo Station/i })
     ).toBeVisible();
     await expect(page.getByText(/SYNTHETIC DEMONSTRATION DATA/i)).toBeVisible();
     await page.screenshot({ path: `${shotDir}/01-dashboard.png`, fullPage: true });
@@ -48,6 +48,15 @@ test.describe('ACCESS360 End-to-End Real Stack Flow', () => {
     await expect(page.getByRole('heading', { name: /Why This Route\?/i })).toBeVisible();
     await expect(page.locator('ol').getByText(/Lift A — Concourse Stop/i).first()).toBeVisible();
 
+    // 3b. Verify GENERAL commuter allows Stairway C while still excluding unavailable assets
+    await page.locator('#profile-select').selectOption('GENERAL');
+    await page.getByRole('button', { name: /Plan Accessible Route/i }).click();
+    await expect(page.getByText(/Lowest explainable accessibility cost.*GENERAL/i).first()).toBeVisible();
+    await expect(page.locator('ol').getByText(/Upper Stairway C2/i).first()).toBeVisible();
+    await page.locator('#profile-select').selectOption('WHEELCHAIR');
+    await page.getByRole('button', { name: /Plan Accessible Route/i }).click();
+    await expect(page.getByText(/Lowest explainable accessibility cost.*WHEELCHAIR/i).first()).toBeVisible();
+
     // Generate Caregiver Card
     await page.getByRole('button', { name: /Generate Share Card/i }).click();
     const shareLink = page.locator('a[href^="/caregiver/"]');
@@ -70,7 +79,7 @@ test.describe('ACCESS360 End-to-End Real Stack Flow', () => {
     // 5. Admin signs in & approves Lift A outage -> reroutes to Ramp B
     await page.getByRole('link', { name: /Admin Console/i }).first().click();
     await page.getByRole('button', { name: /Sign In \(Dev Demo Auth\)/i }).click();
-    await expect(page.getByText(/ACCESS360 Administration Console/i)).toBeVisible();
+    await expect(page.getByText(/WayScout Administration Console/i)).toBeVisible();
 
     const approveBtn = page.getByRole('button', { name: /Approve Outage/i }).first();
     await approveBtn.click();
@@ -125,6 +134,8 @@ test.describe('ACCESS360 End-to-End Real Stack Flow', () => {
     // 9. Mobile viewport check + no horizontal overflow + keyboard focus + mobile drawer station selector
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await expect(page.getByRole('heading', { name: /Recent Planned Journeys/i })).toBeVisible();
+    await expect(page.locator('main').getByText(/node-ent-east/i).first()).toBeVisible();
     const menuBtn = page.getByRole('button', { name: /Toggle navigation menu/i });
     await expect(menuBtn).toBeVisible();
     const hasOverflow = await page.evaluate(

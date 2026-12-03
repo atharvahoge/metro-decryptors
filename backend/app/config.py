@@ -48,6 +48,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
+    gemini_timeout_ms: int = 20_000
 
     upload_dir: str = _DEFAULT_UPLOAD_DIR
     max_upload_bytes: int = 5 * 1024 * 1024  # 5 MiB
@@ -55,7 +56,7 @@ class Settings(BaseSettings):
     rate_limit_incident_per_minute: int = 20
     rate_limit_ai_per_minute: int = 30
 
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080"
 
     # Incident & freshness defaults
     incident_duplicate_window_minutes: int = 120

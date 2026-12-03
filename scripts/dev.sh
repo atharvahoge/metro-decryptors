@@ -16,6 +16,6 @@ BACKEND_PID=$!
 (cd frontend && npm run dev -- --port 5173) &
 FRONTEND_PID=$!
 
-echo "ACCESS360 running: Backend http://localhost:8000 | Frontend http://localhost:5173"
+echo "WayScout running: Backend http://localhost:8000 | Frontend http://localhost:5173"
 wait "$BACKEND_PID" "$FRONTEND_PID"
 

@@ -26,6 +26,7 @@ export interface TranslationStrings {
   profileElderly: string;
   profileLowVision: string;
   profileStroller: string;
+  profileGeneral: string;
   profileCustom: string;
   hardConstraintsTitle: string;
   requireStepFree: string;
@@ -60,6 +61,8 @@ export interface TranslationStrings {
   dashFreshnessSummaryTitle: string;
   dashAssetsTitle: string;
   dashRecentNoticesTitle: string;
+  dashRecentJourneysTitle: string;
+  dashEmptyJourneys: string;
   dashCaregiverAccessTitle: string;
   dashCaregiverAccessDesc: string;
   dashOpenCaregiverCard: string;
@@ -145,12 +148,12 @@ export interface TranslationStrings {
 
 export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
   en: {
-    appName: 'ACCESS360',
+    appName: 'WayScout',
     tagline: 'Know Before You Go. Move With Confidence.',
     skipToContent: 'Skip to main content',
     activeStationLabel: 'Active Station',
     toggleNavMenu: 'Toggle navigation menu',
-    footerTagline: 'ACCESS360 — Accessibility Intelligence Platform (WCAG 2.2 AA Target)',
+    footerTagline: 'WayScout — Accessibility Intelligence Platform • Metro Decryptors (WCAG 2.2 AA Target)',
     footerGuarantee: 'Verification, Freshness & Constraints are always enforced server-side.',
     dismiss: 'Dismiss',
     retry: 'Retry',
@@ -170,6 +173,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     profileElderly: 'Elderly Commuter',
     profileLowVision: 'Low Vision',
     profileStroller: 'Stroller / Caregiver',
+    profileGeneral: 'General Commuter',
     profileCustom: 'Custom Constraints',
     hardConstraintsTitle: 'Hard Accessibility Constraints (Enforced Before Ranking)',
     requireStepFree: 'Require strictly step-free pathway',
@@ -205,6 +209,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     dashFreshnessSummaryTitle: 'Data Freshness & Field Survey Status',
     dashAssetsTitle: 'Station Accessibility Assets',
     dashRecentNoticesTitle: 'Recent Service & Citizen Notices',
+    dashRecentJourneysTitle: 'Recent Planned Journeys',
+    dashEmptyJourneys: 'No recent planned journeys recorded for this station yet.',
     dashCaregiverAccessTitle: 'Caregiver Journey Access',
     dashCaregiverAccessDesc:
       'Share a live tokenized journey card from the Journey Planner so caregivers can see real-time disruption revalidation.',
@@ -251,7 +257,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     incidentAiParseBtn: 'Parse Transcript with AI (Optional)',
     incidentLogTitle: 'Station Incident Log & Pipeline Status',
 
-    adminTitle: 'ACCESS360 Administration Console',
+    adminTitle: 'WayScout Administration Console',
     adminAuthTitle: 'Admin & Verifier Authentication',
     adminAuthDesc:
       'Administrative approvals, station survey editing, and asset verification require authenticated role authorization. In development mode (AUTH_MODE=demo), sign in with a local demo account.',
@@ -294,12 +300,12 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     caregiverPathwayHeading: 'Ordered Accessible Pathway',
   },
   hi: {
-    appName: 'ACCESS360',
+    appName: 'WayScout',
     tagline: 'जाने से पहले जानें। आत्मविश्वास से यात्रा करें।',
     skipToContent: 'मुख्य सामग्री पर जाएं',
     activeStationLabel: 'सक्रिय स्टेशन',
     toggleNavMenu: 'नेविगेशन मेनू खोलें या बंद करें',
-    footerTagline: 'ACCESS360 — सुगम्यता बुद्धिमत्ता मंच (WCAG 2.2 AA लक्ष्य)',
+    footerTagline: 'WayScout — सुगम्यता बुद्धिमत्ता मंच • Metro Decryptors (WCAG 2.2 AA लक्ष्य)',
     footerGuarantee: 'सत्यापन, डेटा ताज़गी और सुगम्यता नियम हमेशा सर्वर पर लागू होते हैं।',
     dismiss: 'बंद करें',
     retry: 'पुनः प्रयास करें',
@@ -319,6 +325,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     profileElderly: 'वरिष्ठ नागरिक',
     profileLowVision: 'कम दृष्टि',
     profileStroller: 'बेबी स्ट्रोलर / देखभालकर्ता',
+    profileGeneral: 'सामान्य यात्री',
     profileCustom: 'कस्टम नियम',
     hardConstraintsTitle: 'अनिवार्य सुगम्यता नियम (रैंकिंग से पहले लागू)',
     requireStepFree: 'केवल बिना सीढ़ियों वाला मार्ग अनिवार्य',
@@ -354,6 +361,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     dashFreshnessSummaryTitle: 'डेटा ताज़गी और फ़ील्ड सर्वेक्षण स्थिति',
     dashAssetsTitle: 'स्टेशन सुगम्यता सुविधाएँ',
     dashRecentNoticesTitle: 'हाल की सेवा और नागरिक सूचनाएँ',
+    dashRecentJourneysTitle: 'हाल की नियोजित यात्राएँ',
+    dashEmptyJourneys: 'इस स्टेशन के लिए अभी तक कोई नियोजित यात्रा दर्ज नहीं है।',
     dashCaregiverAccessTitle: 'देखभालकर्ता यात्रा साझा करें',
     dashCaregiverAccessDesc:
       'यात्रा योजनाकार से लाइव टोकन कार्ड बनाएं ताकि देखभालकर्ता वास्तविक समय में मार्ग अद्यतन देख सकें।',
@@ -400,7 +409,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     incidentAiParseBtn: 'एआई से विवरण भरें (वैकल्पिक)',
     incidentLogTitle: 'स्टेशन घटना लॉग और स्थिति',
 
-    adminTitle: 'ACCESS360 प्रशासन कंसोल',
+    adminTitle: 'WayScout प्रशासन कंसोल',
     adminAuthTitle: 'प्रशासक एवं सत्यापनकर्ता लॉगिन',
     adminAuthDesc:
       'घटना स्वीकृति, सर्वेक्षण संपादन और सुविधा सत्यापन के लिए अधिकृत लॉगिन आवश्यक है। विकास मोड (AUTH_MODE=demo) में स्थानीय डेमो खाते से साइन इन करें।',
@@ -441,12 +450,12 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     caregiverPathwayHeading: 'क्रमबद्ध सुगम मार्ग',
   },
   mr: {
-    appName: 'ACCESS360',
+    appName: 'WayScout',
     tagline: 'निघण्यापूर्वी जाणून घ्या. आत्मविश्वासाने प्रवास करा.',
     skipToContent: 'मुख्य मजकुराकडे जा',
     activeStationLabel: 'निवडलेले स्थानक',
     toggleNavMenu: 'नेव्हिगेशन मेनू उघडा किंवा बंद करा',
-    footerTagline: 'ACCESS360 — सुलभता बुद्धिमत्ता व्यासपीठ (WCAG 2.2 AA लक्ष्य)',
+    footerTagline: 'WayScout — सुलभता बुद्धिमत्ता व्यासपीठ • Metro Decryptors (WCAG 2.2 AA लक्ष्य)',
     footerGuarantee: 'पडताळणी, ताजेपणा आणि सुलभता अटी नेहमी सर्व्हरवर लागू केल्या जातात.',
     dismiss: 'बंद करा',
     retry: 'पुन्हा प्रयत्न करा',
@@ -466,6 +475,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     profileElderly: 'ज्येष्ठ नागरिक',
     profileLowVision: 'कमी दृष्टी',
     profileStroller: 'स्ट्रोलर / काळजीवाहू',
+    profileGeneral: 'सामान्य प्रवासी',
     profileCustom: 'सानुकूल अटी',
     hardConstraintsTitle: 'कठोर सुलभता अटी (रँकिंगपूर्वी लागू)',
     requireStepFree: 'फक्त पायऱ्यांशिवाय मार्ग आवश्यक',
@@ -501,6 +511,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     dashFreshnessSummaryTitle: 'डेटा ताजेपणा आणि क्षेत्रीय सर्वेक्षण स्थिती',
     dashAssetsTitle: 'स्थानक सुलभता सुविधा',
     dashRecentNoticesTitle: 'अलीकडील सेवा आणि नागरिक सूचना',
+    dashRecentJourneysTitle: 'अलीकडील नियोजित प्रवास',
+    dashEmptyJourneys: 'या स्थानकासाठी अद्याप कोणताही नियोजित प्रवास नोंदवलेला नाही.',
     dashCaregiverAccessTitle: 'काळजीवाहू प्रवास प्रवेश',
     dashCaregiverAccessDesc:
       'प्रवास नियोजकातून थेट टोकन कार्ड तयार करा जेणेकरून काळजीवाहू रिअल-टाइम बदल पाहू शकतील.',
@@ -547,7 +559,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationStrings> = {
     incidentAiParseBtn: 'AI ने मजकूर भरा (ऐच्छिक)',
     incidentLogTitle: 'स्थानक तक्रार नोंद आणि स्थिती',
 
-    adminTitle: 'ACCESS360 प्रशासन कंसोल',
+    adminTitle: 'WayScout प्रशासन कंसोल',
     adminAuthTitle: 'प्रशासक आणि पडताळणी अधिकारी लॉगिन',
     adminAuthDesc:
       'तक्रार मंजुरी, सर्वेक्षण संपादन आणि सुविधा पडताळणीसाठी अधिकृत लॉगिन आवश्यक आहे. विकास मोडमध्ये (AUTH_MODE=demo) स्थानिक डेमो खात्याने साइन इन करा.',

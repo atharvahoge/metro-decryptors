@@ -1,4 +1,4 @@
-# ACCESS360 — Testing Strategy
+# WayScout — Testing Strategy
 
 ## Test Pyramid
 1. **Backend Unit & Domain Tests (`backend/tests/`):**

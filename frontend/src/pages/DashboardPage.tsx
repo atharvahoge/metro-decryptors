@@ -40,6 +40,14 @@ export function DashboardPage() {
     queryFn: () => api.listPublicIncidents(stationId),
   });
 
+  const recentJourneysQuery = useQuery({
+    queryKey: ['recent-journeys', stationId],
+    queryFn: () =>
+      typeof api.getRecentJourneys === 'function'
+        ? api.getRecentJourneys(stationId, 5)
+        : Promise.resolve([]),
+  });
+
   const cachedRoute = loadLastRouteFromCache();
   const data = graphQuery.data;
   const assets = data?.assets || [];
@@ -60,6 +68,7 @@ export function DashboardPage() {
     { type: 'ELDERLY', label: t.profileElderly },
     { type: 'LOW_VISION', label: t.profileLowVision },
     { type: 'STROLLER', label: t.profileStroller },
+    { type: 'GENERAL', label: t.profileGeneral },
   ];
 
   return (
@@ -72,7 +81,7 @@ export function DashboardPage() {
               {t.dashBadge}
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              {data?.station.name || 'ACCESS360 Station Overview'}
+              {data?.station.name || 'WayScout Station Overview'}
             </h1>
             <p className="text-slate-200 text-sm sm:text-base">{t.dashSubtitle}</p>
             <div className="flex flex-wrap gap-3 pt-2">
@@ -120,7 +129,7 @@ export function DashboardPage() {
             >
               {(stationsQuery.data?.length
                 ? stationsQuery.data
-                : [{ id: 'synthetic-demo-station', name: 'ACCESS360 Synthetic Demo Station' }]
+                : [{ id: 'synthetic-demo-station', name: 'WayScout Synthetic Demo Station' }]
               ).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -153,7 +162,7 @@ export function DashboardPage() {
           <h2 id="quick-profiles-heading" className="text-sm font-bold text-navy-900">
             {t.dashQuickProfilesTitle}
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {quickProfiles.map((p) => (
               <Link
                 key={p.type}
@@ -358,6 +367,42 @@ export function DashboardPage() {
           )}
         </section>
       </div>
+
+      {/* Recent Planned Journeys (from persisted backend route sessions) */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-bold text-navy-900">{t.dashRecentJourneysTitle}</h2>
+          <Link to="/plan" className="text-xs font-semibold text-teal-700 hover:underline">
+            {t.planAccessibleRoute} →
+          </Link>
+        </div>
+        {recentJourneysQuery.data?.length ? (
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {recentJourneysQuery.data.map((j) => (
+              <li
+                key={j.session_id}
+                className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-navy-900">{j.profile_type}</span>
+                  <span className="rounded bg-white border border-slate-300 px-1.5 py-0.5 font-mono text-[10px]">
+                    {j.outcome}
+                  </span>
+                </div>
+                <div className="text-slate-700">
+                  {j.origin_node_id} → {j.destination_node_id}
+                </div>
+                <div className="text-slate-500 font-mono">
+                  {j.total_distance_m != null ? `${j.total_distance_m.toFixed(1)}m • ` : ''}
+                  v{j.graph_version} • {new Date(j.calculated_at).toLocaleString()}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500">{t.dashEmptyJourneys}</p>
+        )}
+      </section>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import App from '../src/App';
 const STATION = {
   id: 'synthetic-demo-station',
   code: 'SYN-01',
-  name: 'ACCESS360 Synthetic Demo Station',
+  name: 'WayScout Synthetic Demo Station',
   city: 'Synthetic Metro Demo',
   provenance: 'SYNTHETIC_DEMO',
   is_synthetic_demo: true,
@@ -230,7 +230,7 @@ const PROFILE_PRESETS = {
   },
 };
 
-describe('ACCESS360 Extended Frontend Tests', () => {
+describe('WayScout Extended Frontend Tests', () => {
   beforeEach(() => {
     localStorage.clear();
     window.history.pushState({}, '', '/');
@@ -320,7 +320,7 @@ describe('ACCESS360 Extended Frontend Tests', () => {
               revalidated: false,
               route: {
                 station_id: 'synthetic-demo-station',
-                station_name: 'ACCESS360 Synthetic Demo Station',
+                station_name: 'WayScout Synthetic Demo Station',
                 is_synthetic_demo: true,
                 disclaimer_text: STATION.disclaimer_text,
                 origin_node_id: 'node-ent-east',
@@ -643,7 +643,7 @@ describe('ACCESS360 Extended Frontend Tests', () => {
                 expires_at: null,
                 created_at: '2026-12-03T10:00:00Z',
               },
-              station_name: 'ACCESS360 Synthetic Demo Station',
+              station_name: 'WayScout Synthetic Demo Station',
               is_synthetic_demo: true,
               disclaimer_text: STATION.disclaimer_text,
               assistance_guidance: 'Speak to L1 desk.',
@@ -651,7 +651,7 @@ describe('ACCESS360 Extended Frontend Tests', () => {
               resolved_at: '2026-12-03T10:10:00Z',
               latest_route: {
                 station_id: 'synthetic-demo-station',
-                station_name: 'ACCESS360 Synthetic Demo Station',
+                station_name: 'WayScout Synthetic Demo Station',
                 is_synthetic_demo: true,
                 disclaimer_text: STATION.disclaimer_text,
                 origin_node_id: 'node-ent-east',

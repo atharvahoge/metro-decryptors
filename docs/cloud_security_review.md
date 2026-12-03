@@ -1,7 +1,7 @@
-# ACCESS360 — AI & Cloud Integration Security Review
+# WayScout — AI & Cloud Integration Security Review
 
 ## 1. Threat Model & Untrusted Input Boundaries
-ACCESS360 treats all of the following as **untrusted input**:
+WayScout treats all of the following as **untrusted input**:
 - Commuter natural-language mobility prompts (`/api/v1/ai/extract-preferences`).
 - Speech-to-text transcripts (`/api/v1/ai/parse-voice-report`).
 - Uploaded signage and incident photographs (`/api/v1/ai/interpret-signage`, `/api/v1/evidence/upload`).

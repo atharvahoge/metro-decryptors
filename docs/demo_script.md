@@ -1,9 +1,9 @@
-# ACCESS360 — Demonstration Script
+# WayScout — Demonstration Script
 
 > **Disclosure:** The built-in demonstration station (`synthetic-demo-station`) uses **SYNTHETIC DEMONSTRATION DATA — NOT A PHYSICALLY SURVEYED PUNE METRO STATION.**
 
 ## End-to-End Flow
-1. **Explore Station:** Open ACCESS360 → select **ACCESS360 Synthetic Demo Station** → open **Station Explorer**. Inspect floors (`L0 Street`, `L1 Concourse`, `L2 Platform`) and note Lift A (primary), Ramp Corridor B (accessible fallback), and Stairway C (shorter but inaccessible for wheelchairs).
+1. **Explore Station:** Open WayScout → select **WayScout Synthetic Demo Station** → open **Station Explorer**. Inspect floors (`L0 Street`, `L1 Concourse`, `L2 Platform`) and note Lift A (primary), Ramp Corridor B (accessible fallback), and Stairway C (shorter but inaccessible for wheelchairs).
 2. **Scenario 1 — Wheelchair Primary Route (Lift A):** In **Journey Planner**, select `Wheelchair` profile, Origin `Main East Entrance (L0)`, Destination `Platform 1 (L2)`. Click **Plan Accessible Route**. Verify the route uses **Lift A**, lists applied hard constraints, verified/fresh asset counts, and explicitly excludes Stairway C.
 3. **Pending Citizen Report Does Not Reroute:** Open **Report Incident**, select `Lift A`, choose `Lift not functioning`, submit a simulated report. Return to Journey Planner / Explorer: verify Lift A shows `REPORTED_DOWN` warning badge while confirmed status remains intact and the route does **not** automatically reroute.
 4. **Scenario 2 & 3 — Admin Approves Simulated Lift A Outage → Ramp Alternative:** Open **Admin Console**, sign in with demo admin credentials (dev mode only), review the pending Lift A report, and click **Approve Outage**. Observe `graph_version` increment, live SSE disruption alert in the commuter view, and automatic revalidation selecting **Accessible Ramp Route B**.

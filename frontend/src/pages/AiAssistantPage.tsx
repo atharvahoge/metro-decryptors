@@ -58,7 +58,7 @@ export function AiAssistantPage() {
         ? `Station: ${activeSession.route.station_name}. Steps: ${activeSession.route.primary_route.steps
             .map((s) => `${s.from_node_name} to ${s.to_node_name}`)
             .join('; ')}.`
-        : 'ACCESS360 Synthetic Demo Station: Wheelchair step-free route uses Lift A or Accessible Ramp B via Wide Gate G1.';
+        : 'WayScout Synthetic Demo Station: Wheelchair step-free route uses Lift A or Accessible Ramp B via Wide Gate G1.';
       return api.aiAssist(summary, language);
     },
     onSuccess: (res) => setAssistOutput(`${res.guidance_text}\n\nSafety note: ${res.safety_note}`),

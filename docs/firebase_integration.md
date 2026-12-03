@@ -1,6 +1,6 @@
-# ACCESS360 — Firebase, Firestore & Cloud Storage Integration
+# WayScout — Firebase, Firestore & Cloud Storage Integration
 
-ACCESS360 defaults to local **SQLite + Demo Auth** (`PERSISTENCE_BACKEND=sqlite`, `AUTH_MODE=demo`) so local development and core routing work offline with zero cloud credentials. Production cloud deployments switch cleanly via configuration to **Firebase Auth + Cloud Firestore + Firebase Storage**.
+WayScout defaults to local **SQLite + Demo Auth** (`PERSISTENCE_BACKEND=sqlite`, `AUTH_MODE=demo`) so local development and core routing work offline with zero cloud credentials. Production cloud deployments switch cleanly via configuration to **Firebase Auth + Cloud Firestore + Firebase Storage**.
 
 ---
 

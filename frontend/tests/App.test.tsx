@@ -7,7 +7,7 @@ const MOCK_GRAPH = {
   station: {
     id: 'synthetic-demo-station',
     code: 'SYN-01',
-    name: 'ACCESS360 Synthetic Demo Station',
+    name: 'WayScout Synthetic Demo Station',
     city: 'Synthetic Metro Demo',
     provenance: 'SYNTHETIC_DEMO',
     is_synthetic_demo: true,
@@ -145,7 +145,7 @@ const MOCK_GRAPH = {
   checklist_template: [],
 };
 
-describe('ACCESS360 Frontend Unit Tests', () => {
+describe('WayScout Frontend Unit Tests', () => {
   beforeEach(() => {
     localStorage.clear();
     window.history.pushState({}, '', '/');
@@ -163,6 +163,9 @@ describe('ACCESS360 Frontend Unit Tests', () => {
         if (url.includes('/incidents/public')) {
           return new Response(JSON.stringify([]), { status: 200 });
         }
+        if (url.includes('/journeys/recent')) {
+          return new Response(JSON.stringify([]), { status: 200 });
+        }
         if (url.endsWith('/journeys/route') && init?.method === 'POST') {
           return new Response(
             JSON.stringify({
@@ -172,7 +175,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
               revalidated: false,
               route: {
                 station_id: 'synthetic-demo-station',
-                station_name: 'ACCESS360 Synthetic Demo Station',
+                station_name: 'WayScout Synthetic Demo Station',
                 is_synthetic_demo: true,
                 disclaimer_text: MOCK_GRAPH.station.disclaimer_text,
                 origin_node_id: 'node-ent-east',
@@ -275,7 +278,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
   it('40. renders dashboard with synthetic data disclosure and infrastructure summary', async () => {
     render(<App />);
     expect(
-      await screen.findByRole('heading', { name: /ACCESS360 Synthetic Demo Station/i })
+      await screen.findByRole('heading', { name: /WayScout Synthetic Demo Station/i })
     ).toBeInTheDocument();
     expect(screen.getByText(/SYNTHETIC DEMONSTRATION DATA/i)).toBeInTheDocument();
     expect(screen.getByText(/SIMULATED DATA/i)).toBeInTheDocument();
@@ -284,7 +287,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
   it('41 & 42. plans a wheelchair route in Journey Planner via backend API', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByRole('heading', { name: /ACCESS360 Synthetic Demo Station/i });
+    await screen.findByRole('heading', { name: /WayScout Synthetic Demo Station/i });
 
     await user.click(screen.getAllByRole('link', { name: /Journey Planner/i })[0]);
     const planBtn = await screen.findByRole('button', { name: /Plan Accessible Route/i });
@@ -301,7 +304,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
   it('supports multilingual UI switching (EN / HI / MR)', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByRole('heading', { name: /ACCESS360 Synthetic Demo Station/i });
+    await screen.findByRole('heading', { name: /WayScout Synthetic Demo Station/i });
 
     await user.click(screen.getByRole('button', { name: 'हिं' }));
     expect(screen.getAllByText(/सुगम मार्ग खोजें/i).length).toBeGreaterThan(0);
@@ -330,7 +333,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
               revalidated: false,
               route: {
                 station_id: 'synthetic-demo-station',
-                station_name: 'ACCESS360 Synthetic Demo Station',
+                station_name: 'WayScout Synthetic Demo Station',
                 is_synthetic_demo: true,
                 disclaimer_text: MOCK_GRAPH.station.disclaimer_text,
                 origin_node_id: 'node-ent-east',
@@ -390,7 +393,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
 
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByRole('heading', { name: /ACCESS360 Synthetic Demo Station/i });
+    await screen.findByRole('heading', { name: /WayScout Synthetic Demo Station/i });
     await user.click(screen.getAllByRole('link', { name: /Journey Planner/i })[0]);
     await user.click(await screen.findByRole('button', { name: /Plan Accessible Route/i }));
 
@@ -411,7 +414,7 @@ describe('ACCESS360 Frontend Unit Tests', () => {
           revalidated: false,
           route: {
             station_id: 'synthetic-demo-station',
-            station_name: 'ACCESS360 Synthetic Demo Station',
+            station_name: 'WayScout Synthetic Demo Station',
             is_synthetic_demo: true,
             disclaimer_text: MOCK_GRAPH.station.disclaimer_text,
             origin_node_id: 'node-ent-east',

@@ -1,5 +1,6 @@
-# ACCESS360 — API v1 Contract Reference
+# WayScout — API v1 Contract Reference
 
+Platform: **WayScout** — Accessibility Intelligence & Journey Planning Platform (Metro Decryptors)  
 Base URL: `http://localhost:8000/api/v1`  
 Interactive Swagger UI: `http://localhost:8000/docs` | OpenAPI JSON: `http://localhost:8000/openapi.json`
 
@@ -52,7 +53,10 @@ All domain errors return JSON `{"detail": "<message>"}`:
 ## 4. Routing, Journeys & SSE Live Events
 
 ### `GET /api/v1/profiles`
-Returns preset `MobilityProfileConfig` definitions for `WHEELCHAIR`, `ELDERLY`, `LOW_VISION`, `STROLLER`.
+Returns preset `MobilityProfileConfig` definitions for `WHEELCHAIR`, `ELDERLY`, `LOW_VISION`, `STROLLER`, and `GENERAL`.
+
+### `GET /api/v1/journeys/recent?station_id=synthetic-demo-station&limit=10`
+Returns `RecentJourneySummary[]` for recently planned journey sessions persisted in the repository (`session_id`, `station_id`, `origin_node_id`, `destination_node_id`, `profile_type`, `outcome`, `total_distance_m`, `graph_version`, `needs_revalidation`, `calculated_at`).
 
 ### `POST /api/v1/journeys/route`
 Example Request:

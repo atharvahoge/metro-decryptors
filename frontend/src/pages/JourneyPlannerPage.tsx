@@ -144,6 +144,16 @@ export function JourneyPlannerPage() {
       setPreferHandrails(true);
       setPreferWellLit(true);
       setPreferFewerTransfers(true);
+    } else if (next === 'GENERAL') {
+      setRequireStepFree(false);
+      setMinWidth(0.6);
+      setMaxSlope(40.0);
+      setExcludePoorSurface(false);
+      setPreferResting(false);
+      setPreferTactile(false);
+      setPreferHandrails(false);
+      setPreferWellLit(false);
+      setPreferFewerTransfers(false);
     }
   };
 
@@ -155,6 +165,7 @@ export function JourneyPlannerPage() {
       qp === 'ELDERLY' ||
       qp === 'LOW_VISION' ||
       qp === 'STROLLER' ||
+      qp === 'GENERAL' ||
       qp === 'CUSTOM'
     ) {
       applyProfilePreset(qp);
@@ -328,7 +339,7 @@ export function JourneyPlannerPage() {
             >
               {(stationsQuery.data?.length
                 ? stationsQuery.data
-                : [{ id: 'synthetic-demo-station', name: 'ACCESS360 Synthetic Demo Station' }]
+                : [{ id: 'synthetic-demo-station', name: 'WayScout Synthetic Demo Station' }]
               ).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -387,6 +398,7 @@ export function JourneyPlannerPage() {
               <option value="ELDERLY">{t.profileElderly}</option>
               <option value="LOW_VISION">{t.profileLowVision}</option>
               <option value="STROLLER">{t.profileStroller}</option>
+              <option value="GENERAL">{t.profileGeneral}</option>
               <option value="CUSTOM">{t.profileCustom}</option>
             </select>
           </div>
@@ -419,8 +431,8 @@ export function JourneyPlannerPage() {
                   id="min-width-input"
                   type="number"
                   step="0.05"
-                  min="0.5"
-                  max="2.5"
+                  min="0.4"
+                  max="5.0"
                   value={minWidth}
                   onChange={(e) => setMinWidth(Number(e.target.value))}
                   className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono"
@@ -435,7 +447,7 @@ export function JourneyPlannerPage() {
                   type="number"
                   step="0.5"
                   min="0"
-                  max="25"
+                  max="50"
                   value={maxSlope}
                   onChange={(e) => setMaxSlope(Number(e.target.value))}
                   className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono"
@@ -449,8 +461,8 @@ export function JourneyPlannerPage() {
                   id="min-door-input"
                   type="number"
                   step="0.05"
-                  min="0.5"
-                  max="2.0"
+                  min="0.4"
+                  max="5.0"
                   value={minDoorWidth}
                   onChange={(e) => setMinDoorWidth(Number(e.target.value))}
                   className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono"

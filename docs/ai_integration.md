@@ -1,4 +1,4 @@
-# ACCESS360 — Gemini Assistive AI Integration
+# WayScout — Gemini Assistive AI Integration
 
 > **Strict Boundary:** Gemini is advisory only. It **never** writes verified station graph records, approves citizen incidents, marks facilities operational, or overrides deterministic NetworkX routing constraints. All core routing, station exploration, and manual incident reporting continue working normally when `GEMINI_API_KEY` is absent or unavailable.
 

@@ -24,7 +24,21 @@ export type MobilityProfileType =
   | 'ELDERLY'
   | 'LOW_VISION'
   | 'STROLLER'
+  | 'GENERAL'
   | 'CUSTOM';
+
+export interface RecentJourneySummary {
+  session_id: string;
+  station_id: string;
+  origin_node_id: string;
+  destination_node_id: string;
+  profile_type: MobilityProfileType;
+  outcome: string;
+  total_distance_m: number | null;
+  graph_version: number;
+  needs_revalidation: boolean;
+  calculated_at: string;
+}
 
 export type RouteOutcomeType =
   | 'VERIFIED_ACCESSIBLE_FOUND'

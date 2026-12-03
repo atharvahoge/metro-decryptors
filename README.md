@@ -1,8 +1,9 @@
-# ACCESS360 — Accessibility Intelligence & Journey Planning Platform
+# WayScout — Accessibility Intelligence & Journey Planning Platform
 
-**Know Before You Go. Move With Confidence.**
+**Know Before You Go. Move With Confidence.**  
+*Built by Team Metro Decryptors*
 
-ACCESS360 is a full-stack public transit accessibility intelligence and journey planning platform that maps indoor station pathways (street entrance → ticketing → gates → corridors → lifts/ramps/stairs → platform → exit), tracks verification and freshness separately, enforces hard mobility constraints before soft preferences, and handles approved infrastructure disruptions with live journey revalidation.
+WayScout is a full-stack public transit accessibility intelligence and journey planning platform that maps indoor station pathways (street entrance → ticketing → gates → corridors → lifts/ramps/stairs → platform → exit), tracks verification and freshness separately, enforces hard mobility constraints before soft preferences, and handles approved infrastructure disruptions with live journey revalidation.
 
 > **Important Data Disclosure:** The built-in demonstration dataset (`synthetic-demo-station`) is explicitly labelled:
 > **SYNTHETIC DEMONSTRATION DATA — NOT A PHYSICALLY SURVEYED PUNE METRO STATION.**
@@ -63,4 +64,5 @@ make e2e           # Runs Playwright browser E2E tests
 - [Station Survey Methodology](docs/station_survey_methodology.md)
 - [Testing Strategy](docs/testing_strategy.md)
 - [Demonstration Script](docs/demo_script.md)
+- [Cloud Run Deployment Guide](docs/deployment_cloud_run.md)
 

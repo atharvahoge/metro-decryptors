@@ -39,7 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const stationOptions = stationsQuery.data?.length
     ? stationsQuery.data
-    : [{ id: 'synthetic-demo-station', name: 'ACCESS360 Synthetic Demo Station', is_synthetic_demo: true, disclaimer_text: null }];
+    : [{ id: 'synthetic-demo-station', name: 'WayScout Synthetic Demo Station', is_synthetic_demo: true, disclaimer_text: null }];
 
   const activeStation = stationsQuery.data?.find((s) => s.id === stationId);
 
@@ -80,7 +80,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-2.5 font-bold tracking-tight text-white hover:text-teal-100"
               >
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-white font-mono text-sm shrink-0">
-                  A360
+                  WS
                 </span>
                 <span className="truncate">
                   <span className="block text-base leading-tight">{t.appName}</span>

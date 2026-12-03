@@ -2,15 +2,15 @@
   "station": {
     "id": "synthetic-demo-station",
     "code": "SYN-01",
-    "name": "ACCESS360 Synthetic Demo Station",
+    "name": "WayScout Synthetic Demo Station",
     "city": "Synthetic Metro Demo",
     "provenance": "SYNTHETIC_DEMO",
     "is_synthetic_demo": true,
     "disclaimer_text": "SYNTHETIC DEMONSTRATION DATA — NOT A PHYSICALLY SURVEYED PUNE METRO STATION.",
     "graph_version": 1,
     "assistance_guidance": "Synthetic Demo Guidance: Request manual wheelchair boarding assistance at the L1 Station Assistance Desk or speak to uniformed platform staff.",
-    "created_at": "2026-12-03T09:03:27.490251Z",
-    "updated_at": "2026-12-03T09:03:27.490251Z"
+    "created_at": "2026-12-03T16:06:38.505400Z",
+    "updated_at": "2026-12-03T16:06:38.505400Z"
   },
   "floors": [
     {
@@ -54,16 +54,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 720,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-lift-a",
@@ -83,16 +83,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 24,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-ramp-b",
@@ -111,16 +111,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 720,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-stairs-c",
@@ -137,16 +137,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 720,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-gate-wide",
@@ -163,16 +163,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 168,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-gate-std",
@@ -188,16 +188,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 168,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-ticketing-1",
@@ -214,16 +214,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 720,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-assist-desk",
@@ -239,16 +239,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 168,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-restroom",
@@ -265,16 +265,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 168,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-platform-1",
@@ -290,16 +290,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-12-03T09:03:27.490251Z",
-      "last_observed_at": "2026-12-03T09:03:27.490251Z",
+      "verified_at": "2026-12-03T16:06:38.505400Z",
+      "last_observed_at": "2026-12-03T16:06:38.505400Z",
       "ttl_hours": 720,
       "freshness_status": "FRESH",
       "operational_status": "OPERATIONAL",
       "combined_status": "VERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "asset-west-corridor",
@@ -314,16 +314,16 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "verification_status": "VERIFIED",
       "verified_by": "demo-verifier",
-      "verified_at": "2026-10-19T11:03:27.490251Z",
-      "last_observed_at": "2026-10-19T11:03:27.490251Z",
+      "verified_at": "2026-10-19T18:06:38.505400Z",
+      "last_observed_at": "2026-10-19T18:06:38.505400Z",
       "ttl_hours": 720,
       "freshness_status": "STALE",
       "operational_status": "OPERATIONAL",
       "combined_status": "STALE",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-10-19T11:03:27.490251Z",
-      "updated_at": "2026-10-19T11:03:27.490251Z"
+      "created_at": "2026-10-19T18:06:38.505400Z",
+      "updated_at": "2026-10-19T18:06:38.505400Z"
     },
     {
       "id": "asset-north-unverified",
@@ -346,8 +346,8 @@
       "combined_status": "UNVERIFIED",
       "evidence_file_id": null,
       "is_simulated_status": true,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     }
   ],
   "nodes": [
@@ -367,9 +367,9 @@
       "facility_asset_id": "asset-east-entrance",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-ent-west",
@@ -387,9 +387,9 @@
       "facility_asset_id": "asset-west-corridor",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-exit-east",
@@ -407,9 +407,9 @@
       "facility_asset_id": "asset-east-entrance",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l0-lift-lobby",
@@ -427,9 +427,9 @@
       "facility_asset_id": "asset-lift-a",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l0-stair-base",
@@ -447,9 +447,9 @@
       "facility_asset_id": "asset-stairs-c",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l0-ramp-base",
@@ -467,9 +467,9 @@
       "facility_asset_id": "asset-ramp-b",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-lift-lobby",
@@ -487,9 +487,9 @@
       "facility_asset_id": "asset-lift-a",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-stair-mid",
@@ -507,9 +507,9 @@
       "facility_asset_id": "asset-stairs-c",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-ramp-mid",
@@ -527,9 +527,9 @@
       "facility_asset_id": "asset-ramp-b",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-ticketing",
@@ -547,9 +547,9 @@
       "facility_asset_id": "asset-ticketing-1",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-tvm",
@@ -567,9 +567,9 @@
       "facility_asset_id": null,
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-rest-point",
@@ -587,9 +587,9 @@
       "facility_asset_id": null,
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-assist-desk",
@@ -607,9 +607,9 @@
       "facility_asset_id": "asset-assist-desk",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-restroom",
@@ -627,9 +627,9 @@
       "facility_asset_id": "asset-restroom",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-unverified-corridor",
@@ -648,8 +648,8 @@
       "provenance": "MANUAL_UNVERIFIED",
       "verified": false,
       "surveyed_at": null,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-gate-wide",
@@ -667,9 +667,9 @@
       "facility_asset_id": "asset-gate-wide",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-gate-std",
@@ -687,9 +687,9 @@
       "facility_asset_id": "asset-gate-std",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-upper-lift",
@@ -707,9 +707,9 @@
       "facility_asset_id": "asset-lift-a",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-upper-stair",
@@ -727,9 +727,9 @@
       "facility_asset_id": "asset-stairs-c",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l1-upper-ramp",
@@ -747,9 +747,9 @@
       "facility_asset_id": "asset-ramp-b",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l2-lift",
@@ -767,9 +767,9 @@
       "facility_asset_id": "asset-lift-a",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l2-stair-top",
@@ -787,9 +787,9 @@
       "facility_asset_id": "asset-stairs-c",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l2-ramp-top",
@@ -807,9 +807,9 @@
       "facility_asset_id": "asset-ramp-b",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-l2-waiting",
@@ -827,9 +827,9 @@
       "facility_asset_id": "asset-platform-1",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-platform-1",
@@ -847,9 +847,9 @@
       "facility_asset_id": "asset-platform-1",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "node-boarding-1",
@@ -867,9 +867,9 @@
       "facility_asset_id": "asset-platform-1",
       "provenance": "SYNTHETIC_DEMO",
       "verified": true,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     }
   ],
   "edges": [
@@ -899,9 +899,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-ent-east-to-lift-l0",
@@ -929,9 +929,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-ent-east-to-stair-l0",
@@ -959,9 +959,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-ent-east-to-ramp-l0",
@@ -989,9 +989,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-ent-west-to-ramp-l0",
@@ -1019,9 +1019,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-10-19T11:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-10-19T18:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-lift-a-l0-l1",
@@ -1049,9 +1049,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-stair-c-l0-l1",
@@ -1079,9 +1079,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-ramp-b-l0-l1",
@@ -1109,9 +1109,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-lift-to-ticketing",
@@ -1139,9 +1139,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-stair-to-ticketing",
@@ -1169,9 +1169,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ramp-to-ticketing",
@@ -1199,9 +1199,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ticketing-to-tvm",
@@ -1229,9 +1229,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-tvm-to-assist",
@@ -1259,9 +1259,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-assist-to-restroom",
@@ -1289,9 +1289,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ramp-to-assist",
@@ -1319,9 +1319,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ticketing-to-rest",
@@ -1349,9 +1349,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-rest-to-gate-wide",
@@ -1379,9 +1379,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ticketing-to-gate-wide",
@@ -1409,9 +1409,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ticketing-to-gate-std",
@@ -1439,9 +1439,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-ticketing-to-unverified",
@@ -1470,8 +1470,8 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
       "surveyed_at": null,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l1-unverified-to-upper-lift",
@@ -1500,8 +1500,8 @@
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
       "surveyed_at": null,
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-gate-wide-to-upper-lift",
@@ -1529,9 +1529,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-gate-wide-to-upper-ramp",
@@ -1559,9 +1559,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-gate-std-to-upper-stair",
@@ -1589,9 +1589,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-assist-to-gate-wide",
@@ -1619,9 +1619,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-lift-a-l1-l2",
@@ -1649,9 +1649,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-stair-c-l1-l2",
@@ -1679,9 +1679,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-ramp-b-l1-l2",
@@ -1709,9 +1709,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l2-lift-to-waiting",
@@ -1739,9 +1739,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l2-ramp-to-waiting",
@@ -1769,9 +1769,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l2-stair-to-waiting",
@@ -1799,9 +1799,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l2-waiting-to-platform1",
@@ -1829,9 +1829,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     },
     {
       "id": "edge-l2-platform1-to-boarding",
@@ -1859,9 +1859,9 @@
       "verification_status": "VERIFIED",
       "source_reference": "SYNTHETIC_DEMO_FIXTURE_V1",
       "evidence_file_id": null,
-      "surveyed_at": "2026-12-03T09:03:27.490251Z",
-      "created_at": "2026-12-03T09:03:27.490251Z",
-      "updated_at": "2026-12-03T09:03:27.490251Z"
+      "surveyed_at": "2026-12-03T16:06:38.505400Z",
+      "created_at": "2026-12-03T16:06:38.505400Z",
+      "updated_at": "2026-12-03T16:06:38.505400Z"
     }
   ]
 }
