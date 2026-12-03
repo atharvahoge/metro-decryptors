@@ -6,19 +6,50 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
 from app.config import Settings
 from app.domain.enums import UserRole
 from app.domain.exceptions import AuthorizationError
 from app.domain.models import User
 
+logger = logging.getLogger("access360.auth")
+
+
+def _extract_role_from_claims(decoded: dict[str, Any]) -> UserRole:
+    """Resolve authoritative UserRole solely from verified server-side token claims."""
+    raw_role = decoded.get("role")
+    if isinstance(raw_role, str):
+        try:
+            return UserRole(raw_role.strip().upper())
+        except ValueError:
+            return UserRole.PUBLIC
+
+    raw_roles = decoded.get("roles")
+    if isinstance(raw_roles, list):
+        priority = (UserRole.ADMIN, UserRole.VERIFIER, UserRole.SURVEYOR, UserRole.PUBLIC)
+        normalized = {str(item).strip().upper() for item in raw_roles if isinstance(item, str)}
+        for candidate in priority:
+            if candidate.value in normalized:
+                return candidate
+
+    return UserRole.PUBLIC
+
 
 class AuthService:
     """Handles dev demo login tokens and Firebase server-side ID token verification."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        firebase_verifier: Callable[[str], dict[str, Any]] | None = None,
+    ) -> None:
         self.settings = settings
+        self._firebase_verifier = firebase_verifier
 
     def _sign_demo_payload(self, payload_b64: str) -> str:
         sig = hmac.new(
@@ -88,15 +119,16 @@ class AuthService:
         return f"demo.{payload_b64}.{sig}", user
 
     def verify_bearer_token(self, token: str) -> User:
-        if not token:
+        clean_token = token.strip()
+        if not clean_token:
             raise AuthorizationError("Missing authentication token.")
 
         if self.settings.auth_mode == "demo":
             if self.settings.app_env == "production":
                 raise AuthorizationError("Demo auth cannot run in production.")
-            return self._verify_demo_token(token)
+            return self._verify_demo_token(clean_token)
 
-        return self._verify_firebase_token(token)
+        return self._verify_firebase_token(clean_token)
 
     def _verify_demo_token(self, token: str) -> User:
         parts = token.split(".")
@@ -113,38 +145,115 @@ class AuthService:
         except Exception as exc:
             raise AuthorizationError("Malformed development token payload.") from exc
 
-        if int(payload.get("exp", 0)) < int(time.time()):
+        if not isinstance(payload, dict):
+            raise AuthorizationError("Malformed development token payload.")
+
+        try:
+            exp = int(payload.get("exp", 0))
+        except (TypeError, ValueError) as exc:
+            raise AuthorizationError("Malformed development token expiry.") from exc
+
+        if exp < int(time.time()):
             raise AuthorizationError("Development token expired.")
 
+        try:
+            sub = str(payload["sub"]).strip()
+            email = str(payload["email"]).strip()
+            role = UserRole(str(payload["role"]).strip().upper())
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AuthorizationError("Malformed development token claims.") from exc
+
+        if not sub or not email:
+            raise AuthorizationError("Malformed development token identity.")
+
         return User(
-            id=str(payload["sub"]),
-            email=str(payload["email"]),
-            display_name=str(payload.get("name", payload["email"])),
-            role=UserRole(payload["role"]),
+            id=sub,
+            email=email,
+            display_name=str(payload.get("name") or email),
+            role=role,
             is_demo_user=True,
         )
 
-    def _verify_firebase_token(self, token: str) -> User:
+    def _ensure_firebase_app(self) -> None:
         try:
-            from firebase_admin import auth as fb_auth
+            import firebase_admin
+            from firebase_admin import credentials
         except Exception as exc:
             raise AuthorizationError("Firebase Auth SDK unavailable.") from exc
 
-        try:
-            decoded = fb_auth.verify_id_token(token)
-        except Exception as exc:
-            raise AuthorizationError("Invalid or expired Firebase ID token.") from exc
+        if firebase_admin._apps:
+            return
 
-        role_claim = str(decoded.get("role", UserRole.PUBLIC.value)).upper()
-        try:
-            role = UserRole(role_claim)
-        except ValueError:
-            role = UserRole.PUBLIC
+        options: dict[str, Any] = {}
+        if self.settings.firebase_project_id:
+            options["projectId"] = self.settings.firebase_project_id
+        if self.settings.firebase_storage_bucket:
+            options["storageBucket"] = self.settings.firebase_storage_bucket
+
+        cred_path = (self.settings.firebase_credentials_path or "").strip()
+        if cred_path:
+            resolved = Path(cred_path)
+            if not resolved.is_file():
+                logger.warning("Configured FIREBASE_CREDENTIALS_PATH does not exist.")
+                raise AuthorizationError("Firebase Auth configuration unavailable.")
+            cred = credentials.Certificate(str(resolved))
+            firebase_admin.initialize_app(cred, options or None)
+        else:
+            firebase_admin.initialize_app(options=options or None)
+
+    def _verify_firebase_token(self, token: str) -> User:
+        if self._firebase_verifier is not None:
+            try:
+                decoded = self._firebase_verifier(token)
+            except AuthorizationError:
+                raise
+            except Exception as exc:
+                raise AuthorizationError("Invalid or expired Firebase ID token.") from exc
+        else:
+            self._ensure_firebase_app()
+            try:
+                from firebase_admin import auth as fb_auth
+            except Exception as exc:
+                raise AuthorizationError("Firebase Auth SDK unavailable.") from exc
+
+            try:
+                decoded = fb_auth.verify_id_token(token, check_revoked=True)
+            except fb_auth.ExpiredIdTokenError as exc:
+                raise AuthorizationError("Firebase ID token has expired.") from exc
+            except fb_auth.RevokedIdTokenError as exc:
+                raise AuthorizationError("Firebase ID token has been revoked.") from exc
+            except fb_auth.UserDisabledError as exc:
+                raise AuthorizationError("Firebase user account is disabled.") from exc
+            except fb_auth.InvalidIdTokenError as exc:
+                raise AuthorizationError("Invalid Firebase ID token.") from exc
+            except fb_auth.CertificateFetchError as exc:
+                raise AuthorizationError(
+                    "Unable to fetch Firebase public keys for token verification."
+                ) from exc
+            except Exception as exc:
+                logger.warning("Firebase ID token verification failed: %s", type(exc).__name__)
+                raise AuthorizationError("Invalid or expired Firebase ID token.") from exc
+
+        if not isinstance(decoded, dict):
+            raise AuthorizationError("Invalid Firebase ID token payload.")
+
+        uid = str(decoded.get("uid") or decoded.get("sub") or "").strip()
+        if not uid:
+            raise AuthorizationError("Firebase ID token missing user identity.")
+
+        expected_project = (self.settings.firebase_project_id or "").strip()
+        aud = decoded.get("aud")
+        if expected_project and aud is not None and str(aud) != expected_project:
+            raise AuthorizationError("Firebase ID token audience mismatch.")
+
+        role = _extract_role_from_claims(decoded)
+        email = str(decoded.get("email") or "").strip()
+        display_name = str(decoded.get("name") or email or "Firebase User").strip()
 
         return User(
-            id=str(decoded["uid"]),
-            email=str(decoded.get("email", "")),
-            display_name=str(decoded.get("name", decoded.get("email", "Firebase User"))),
+            id=uid,
+            email=email,
+            display_name=display_name,
             role=role,
             is_demo_user=False,
         )
