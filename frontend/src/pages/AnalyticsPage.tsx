@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { AlertTriangle } from 'lucide-react';
 import { useAppContext } from '../app/AppContext';
+import { ErrorState, LoadingState } from '../components/QueryStateCard';
 import { api } from '../services/api';
 
 export function AnalyticsPage() {
@@ -43,12 +44,8 @@ export function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-navy-900">
-            Authority Accessibility Analytics
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Evidence-backed metrics computed directly from persisted incident timestamps, verification records, and survey coverage.
-          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-navy-900">{t.analyticsTitle}</h1>
+          <p className="text-xs sm:text-sm text-slate-600">{t.analyticsSubtitle}</p>
         </div>
         {data?.contains_synthetic_demo_data && (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-950">
@@ -58,6 +55,14 @@ export function AnalyticsPage() {
         )}
       </div>
 
+      {summaryQuery.isLoading && <LoadingState message="Loading authority analytics…" />}
+      {summaryQuery.isError && (
+        <ErrorState
+          message={`Unable to load analytics summary: ${(summaryQuery.error as Error).message}`}
+          onRetry={() => summaryQuery.refetch()}
+        />
+      )}
+
       {data && (
         <>
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs sm:text-sm text-amber-950">
@@ -66,14 +71,14 @@ export function AnalyticsPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold text-slate-600">Total Incidents</div>
+              <div className="text-xs font-semibold text-slate-600">{t.analyticsTotalIncidents}</div>
               <div className="text-2xl font-bold text-navy-900 mt-1">{data.incidents.total}</div>
               <div className="text-[11px] text-slate-500 mt-1">
                 Simulated: {data.incidents.simulated_count} • Real: {data.incidents.real_recorded_count}
               </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold text-slate-600">Avg Time to Review</div>
+              <div className="text-xs font-semibold text-slate-600">{t.analyticsAvgReview}</div>
               <div className="text-2xl font-bold text-navy-900 mt-1">
                 {data.incidents.avg_time_to_review_minutes !== null
                   ? `${data.incidents.avg_time_to_review_minutes} min`
@@ -82,7 +87,7 @@ export function AnalyticsPage() {
               <div className="text-[11px] text-slate-500 mt-1">From recorded timestamps</div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold text-slate-600">Avg Time to Resolution</div>
+              <div className="text-xs font-semibold text-slate-600">{t.analyticsAvgResolution}</div>
               <div className="text-2xl font-bold text-navy-900 mt-1">
                 {data.incidents.avg_time_to_resolution_minutes !== null
                   ? `${data.incidents.avg_time_to_resolution_minutes} min`
@@ -91,7 +96,7 @@ export function AnalyticsPage() {
               <div className="text-[11px] text-slate-500 mt-1">From recorded timestamps</div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold text-slate-600">Measured Pathways</div>
+              <div className="text-xs font-semibold text-slate-600">{t.analyticsMeasuredPathways}</div>
               <div className="text-2xl font-bold text-navy-900 mt-1">
                 {data.survey_coverage.measured_pathways}/{data.survey_coverage.pathways_mapped}
               </div>
@@ -135,20 +140,26 @@ export function AnalyticsPage() {
               </h2>
               {issueChartData.length === 0 ? (
                 <p className="text-sm text-slate-500 py-12 text-center">
-                  No incidents recorded yet. Submit a simulated or real report to inspect distribution.
+                  {t.analyticsEmptyIncidents}
                 </p>
               ) : (
-                <div className="h-64">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={issueChartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="count" fill="#0F2942" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={issueChartData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                        <Tooltip />
+                        <Bar dataKey="count" fill="#0F2942" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <p className="sr-only">
+                    Incident distribution:{' '}
+                    {issueChartData.map((d) => `${d.name}: ${d.count}`).join(', ')}
+                  </p>
+                </>
               )}
             </section>
           </div>
@@ -177,4 +188,3 @@ export function AnalyticsPage() {
     </div>
   );
 }
-
