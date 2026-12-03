@@ -134,6 +134,19 @@ class JourneyStatusResponse(BaseModel):
     calculated_at: datetime
 
 
+class RecentJourneySummary(BaseModel):
+    session_id: str
+    station_id: str
+    origin_node_id: str
+    destination_node_id: str
+    profile_type: MobilityProfileType
+    outcome: str
+    total_distance_m: float | None = None
+    graph_version: int
+    needs_revalidation: bool
+    calculated_at: datetime
+
+
 class VerifyAssetRequest(BaseModel):
     verification_status: VerificationStatus
     operational_status: OperationalStatus

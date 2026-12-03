@@ -84,6 +84,7 @@ class MobilityProfileType(StrEnum):
     ELDERLY = "ELDERLY"
     LOW_VISION = "LOW_VISION"
     STROLLER = "STROLLER"
+    GENERAL = "GENERAL"
     CUSTOM = "CUSTOM"
 
 
